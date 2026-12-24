@@ -77,6 +77,9 @@ td.fig{font-weight:700;white-space:nowrap}
 .v{font-weight:800;font-size:12px;white-space:nowrap}
 .v.SUPPORTED{color:var(--green)} .v.MISMATCH,.v.UNSUPPORTED,.v.UNKNOWN_ID{color:var(--red)}
 .hidden,#loader.hidden{display:none}
+.framed .bar,.framed .intro{display:none}
+.framed main{padding-top:20px}
+.framed .fine:first-of-type{margin-top:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
 footer a{color:#111;font-weight:700}
@@ -84,11 +87,14 @@ footer a{color:#111;font-weight:700}
 </style>
 </head>
 <body>
+<script>if (window.top !== window.self) document.documentElement.classList.add("framed");</script>
 <div class="bar" role="note"><a href="../../index.html#proj-copilot">&larr; Back to Abhijeet Deshpande's portfolio</a></div>
 <main>
+  <header class="intro">
   <p class="kicker"><span class="dark">Try it live</span><span>Personal project</span><span>Python in your browser</span></p>
   <h1>Run my AI status-report copilot in your browser</h1>
   <p class="lead">This page runs the copilot's own Python code in your browser, on a fictional insurer's claims-intake program for the week ending 26 Jun 2026. Change a status rule and rerun the report, or fact-check an AI-drafted narrative yourself.</p>
+  </header>
   <p class="fine">Nothing you type leaves your browser. The page calls no AI model, because a public website cannot hold an API key; the AI-drafted narrative below was saved from an earlier run. Halcyra Mutual Insurance is a fictional company, and all of the data is simulated.</p>
   <div id="loader" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="loadtext">Loading Python into your browser (about a 6 MB download the first time)&hellip;</span></div>
 
@@ -309,6 +315,7 @@ footer a{color:#111;font-weight:700}
     markChanged(); runRules();
   });
   document.querySelectorAll(".pick button").forEach((b) => b.addEventListener("click", () => loadDraft(b.dataset.draft)));
+  if (document.documentElement.classList.contains("framed")) document.querySelectorAll("a[href]").forEach((a) => { a.target = "_top"; });
   $("#check").addEventListener("click", () => {
     document.querySelectorAll(".pick button").forEach((b) => b.setAttribute("aria-pressed", "false"));
     $("#draftnote").textContent = "Your edited draft.";

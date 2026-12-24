@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abhijeet Deshpande</title>
-<meta name="claude:search" content="A one-page personal portfolio for a project manager, with a career timeline drawn as a Gantt chart, impact case studies, work history, three featured personal projects (a live Jira and Confluence site, a Power BI PMO dashboard and an AI status-report copilot), graduate projects, education, skills and certifications. Visitors scroll the sections, filter projects by type and open the resume or contact links. Clean white and concrete-grey layout with black type and one yellow highlight. Also called a personal website, online resume or CV site.">
 <meta name="description" content="Abhijeet Deshpande, project manager using AI and automation to cut manual work. Nearly four years of IT delivery, Certified ScrumMaster, Master's in Project Management at Northeastern University (May 2027).">
 <meta property="og:title" content="Abhijeet Deshpande, project manager">
 <meta property="og:description" content="Project manager using AI and automation to cut manual work. Case studies, experience, personal Jira, Power BI and AI copilot projects, graduate projects and resume.">
@@ -465,12 +464,12 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
         <ol class="steps">
           <li><b>Set the goal.</b> <span class="who me">Me</span> I wanted to show hiring teams that I can run Scrum in the tools they use, so I picked Jira and Confluence on Atlassian's free plans and a fictional insurer's claims portal as the program to run.</li>
           <li><b>Set up the site and the board.</b> <span class="who me">Me</span> I created the Atlassian site and the Scrum space, added an In Review column, set work-in-progress limits of 4 in progress and 2 in review, and created Release 1 and Release 2.</li>
-          <li><b>Handed the repetitive build to an AI agent.</b> <span class="who">AI agent, directed by me</span> I directed Claude Code, an AI coding agent, to import the 67-item backlog from a CSV file and replay Sprints 1 to 7 through Jira's API, so that Jira's own Velocity Report shows the team's history.</li>
+          <li><b>Handed the repetitive build to an AI agent.</b> <span class="who">AI agent, directed by me</span> I directed an AI coding agent to import the 67-item backlog from a CSV file and replay Sprints 1 to 7 through Jira's API, so that Jira's own Velocity Report shows the team's history.</li>
           <li><b>Added the project manager's controls.</b> <span class="who">AI agent, directed by me</span> The agent built 8 saved JQL filters, a PM dashboard, 2 automation rules and a 9-page Confluence space with tables that update live from Jira.</li>
           <li><b>Checked each step and ran the sprint live.</b> <span class="who">AI agent, directed by me</span> Each step was checked against expected totals, such as 67 work items and 236 story points, and recorded in a build log. Sprint 8 runs live on the board over real working days, so its burndown chart comes from real board activity.</li>
           <li><b>Read the result.</b> The release forecast shows that deferring one epic saves about one sprint: keeping the epic is slower even at the team's best velocity than deferring it at the team's worst.</li>
         </ol>
-        <p class="fine">Halcyra Mutual Insurance is a fictional company, and all of the project's data is simulated. The Jira and Confluence site is real and was built in December 2026, with Claude Code as the AI agent.</p>
+        <p class="fine">Halcyra Mutual Insurance is a fictional company, and all of the project's data is simulated. The Jira and Confluence site is real and was built in December 2026.</p>
       </div>
       <div class="shots">
         <figure class="wide">
@@ -511,13 +510,13 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
         <h4>How I built it</h4>
         <ol class="steps">
           <li><b>Set the goal.</b> <span class="who me">Me</span> I wanted one page that tells a steering committee where to act, with status colors that anyone can recompute from the data, built in Power BI Desktop.</li>
-          <li><b>Modeled the data.</b> <span class="who">AI agent, directed by me</span> Claude Code, an AI coding agent, wrote the report as a Power BI Project: 9 tables in a star schema joined by 11 one-way relationships, so one slicer filters every page the same way.</li>
+          <li><b>Modeled the data.</b> <span class="who">AI agent, directed by me</span> The AI agent wrote the report as a Power BI Project: 9 tables in a star schema joined by 11 one-way relationships, so one slicer filters every page the same way.</li>
           <li><b>Wrote the measures and the status rules.</b> <span class="who">AI agent, directed by me</span> 51 DAX measures compute earned value, schedule slip, risk exposure and capacity gaps. For example, a project's schedule turns red when its SPI falls below 0.90 or its forecast finish slips more than 21 days.</li>
           <li><b>Built the pages.</b> <span class="who">AI agent, directed by me</span> The report has a portfolio overview, a drill-through page for each project, a risks and capacity page, a hover tooltip and an "Exceptions only" bookmark.</li>
           <li><b>Checked the numbers.</b> <span class="who">AI agent, directed by me</span> The agent opened the report in Power BI Desktop and compared 52 figures with the build guide's expected values. All 52 matched after it fixed two measures that did not work as written.</li>
           <li><b>Read the result.</b> At the June status date, the portfolio is forecast $611K over its $10.39M budget, and the rules flag one project whose manager reported green but whose data says amber.</li>
         </ol>
-        <p class="fine">Halcyra Mutual Insurance is a fictional company, and all of the project's data is simulated. The report was built in December 2026 in Power BI Desktop, with Claude Code as the AI agent. The web version linked above was generated by the project's Python build from the same data, so it opens in any browser.</p>
+        <p class="fine">Halcyra Mutual Insurance is a fictional company, and all of the project's data is simulated. The report was built in December 2026 in Power BI Desktop. The web version linked above was generated by the project's Python build from the same data, so it opens in any browser.</p>
       </div>
       <div class="shots">
         <figure class="wide">
@@ -546,7 +545,7 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
 
     <article class="feature" id="proj-copilot" data-id="personal-ai-status-report-copilot" aria-labelledby="proj-copilot-h">
       <div>
-        <p class="kicker"><span class="tag dark">Personal project</span><span>Dec 2026</span><span>Python and Claude</span></p>
+        <p class="kicker"><span class="tag dark">Personal project</span><span>Dec 2026</span><span>Python and an LLM</span></p>
         <h3 id="proj-copilot-h">A weekly status report where AI writes the words and code checks every number</h3>
         <p class="pitch">I had an AI copilot built that drafts the weekly status report for a fictional insurer's claims-intake program. Python computes every figure and written rules set the red, amber or green status; an AI model writes only the narrative, and a fact-check holds back any draft whose figures do not match the data.</p>
         <p class="actions live"><a class="btn solid" href="live/copilot/">Try the copilot in your browser</a><a class="btn" href="live/status-report.html">See the status report it produced</a></p>
@@ -559,17 +558,17 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
         <h4>How I built it</h4>
         <ol class="steps">
           <li><b>Set the goal.</b> <span class="who me">Me</span> I wanted a status report that a steering committee can trust even when an AI model drafts it, so the model writes only the words and never the numbers.</li>
-          <li><b>Computed every number in code.</b> <span class="who">AI agent, directed by me</span> Claude, Anthropic's AI model, wrote a Python copilot that uses only the standard library. It computes earned value, the go-live forecast, sprint metrics and RAID flags from the program's data files.</li>
+          <li><b>Computed every number in code.</b> <span class="who">AI agent, directed by me</span> An AI agent wrote a Python copilot that uses only the standard library. It computes earned value, the go-live forecast, sprint metrics and RAID flags from the program's data files.</li>
           <li><b>Set the status by written rules.</b> <span class="who">AI agent, directed by me</span> 17 rules, with thresholds in a config file, set red, amber or green for schedule, cost, agile delivery, RAID, and scope and change control. Each rule that fires says which figure crossed which threshold.</li>
           <li><b>Let AI write only the narrative, then checked it.</b> <span class="who">AI agent, directed by me</span> The model gets a small summary with no personal data and drafts the narrative. A fact-check matches every figure, date and ID in the draft to the computed data, and one mismatch holds the report back.</li>
-          <li><b>Ran it and tested the fact-check.</b> <span class="who">AI agent, directed by me</span> On my PC, Claude Code ran the 44 unit tests, which all passed, then drafted the narrative from the copilot's prompt as any chatbot would. The first draft was held because a correct sprint count sat right after the word "velocity"; the reworded draft passed with 45 of 45 figures supported. A copy with one cost figure changed was held back.</li>
+          <li><b>Ran it and tested the fact-check.</b> <span class="who">AI agent, directed by me</span> On my PC, the agent ran the 44 unit tests, which all passed, then drafted the narrative from the copilot's prompt as any chatbot would. The first draft was held because a correct sprint count sat right after the word "velocity"; the reworded draft passed with 45 of 45 figures supported. A copy with one cost figure changed was held back.</li>
           <li><b>Read the result.</b> This week the program is red: go-live is forecast 20 working days late, and the cost performance index is 0.923. The report asks the steering committee to decide on a recovery plan that cuts the delay to 10 working days for a net $14,000.</li>
         </ol>
-        <p class="fine">Halcyra Mutual Insurance is a fictional company, and all of the project's data is simulated. Claude wrote the copilot, and Claude Code ran and checked it on my PC in December 2026. The copilot's live call to the Claude API has not been run yet, because it needs my own paid API key. The try-it page runs the copilot's own Python code in your browser and calls no AI model.</p>
+        <p class="fine">Halcyra Mutual Insurance is a fictional company, and all of the project's data is simulated. The copilot's live call to an AI model's API has not been run yet, because it needs my own paid API key. The try-it page runs the copilot's own Python code in your browser and calls no AI model.</p>
       </div>
       <div class="shots">
         <figure class="wide">
-          <a href="img/copilot-status-report.webp" target="_blank" rel="noopener"><img src="img/copilot-status-report.webp" width="1200" height="922" loading="lazy" alt="Weekly status report for the Digital Claims Intake program, week ending 26 Jun 2026, with overall status RED, a fact-check PASS badge for 45 of 45 figures, and an executive summary of schedule, cost, delivery, risks and decisions needed."></a>
+          <a href="img/copilot-status-report.webp" target="_blank" rel="noopener"><img src="img/copilot-status-report.webp" width="1200" height="900" loading="lazy" alt="Weekly status report for the Digital Claims Intake program, week ending 26 Jun 2026, with overall status RED, a fact-check PASS badge for 45 of 45 figures, and an executive summary of schedule, cost, delivery, risks and decisions needed."></a>
           <figcaption>The weekly status report built from the AI-drafted narrative: overall red, and the fact-check passed 45 of 45 figures.</figcaption>
         </figure>
         <figure>
@@ -577,7 +576,7 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
           <figcaption>Status by dimension: each red or amber names the figure and the threshold it crossed.</figcaption>
         </figure>
         <figure>
-          <a href="img/copilot-build-checks.webp" target="_blank" rel="noopener"><img src="img/copilot-build-checks.webp" width="1200" height="1021" loading="lazy" alt="PowerShell output of the full rebuild: the template narrative passes 45 of 45 figures, the sample Claude narrative passes 50 of 50, the narrative with planted errors is held at 46 of 51, 44 unit tests pass, and the run ends with ALL CHECKS PASSED."></a>
+          <a href="img/copilot-build-checks.webp" target="_blank" rel="noopener"><img src="img/copilot-build-checks.webp" width="1200" height="1021" loading="lazy" alt="PowerShell output of the full rebuild: the template narrative passes 45 of 45 figures, the sample AI-drafted narrative passes 50 of 50, the narrative with planted errors is held at 46 of 51, 44 unit tests pass, and the run ends with ALL CHECKS PASSED."></a>
           <figcaption>The full rebuild: 44 unit tests pass, the narrative with planted errors is held, and every check passes.</figcaption>
         </figure>
         <figure class="wide">

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abhijeet Deshpande</title>
-<meta name="claude:search" content="A one-page personal portfolio for a project manager, with a career timeline drawn as a Gantt chart, impact case studies, work history, two featured personal projects (a live Jira and Confluence site and a Power BI PMO dashboard), graduate projects, education, skills and certifications. Visitors scroll the sections, filter projects by type and open the resume or contact links. Clean white and concrete-grey layout with black type and one yellow highlight. Also called a personal website, online resume or CV site.">
+<meta name="claude:search" content="A one-page personal portfolio for a project manager, with a career timeline drawn as a Gantt chart, impact case studies, work history, three featured personal projects (a live Jira and Confluence site, a Power BI PMO dashboard and an AI status-report copilot), graduate projects, education, skills and certifications. Visitors scroll the sections, filter projects by type and open the resume or contact links. Clean white and concrete-grey layout with black type and one yellow highlight. Also called a personal website, online resume or CV site.">
 <meta name="description" content="Abhijeet Deshpande, project manager using AI and automation to cut manual work. Nearly four years of IT delivery, Certified ScrumMaster, Master's in Project Management at Northeastern University (May 2027).">
 <meta property="og:title" content="Abhijeet Deshpande, project manager">
-<meta property="og:description" content="Project manager using AI and automation to cut manual work. Case studies, experience, personal Jira and Power BI projects, graduate projects and resume.">
+<meta property="og:description" content="Project manager using AI and automation to cut manual work. Case studies, experience, personal Jira, Power BI and AI copilot projects, graduate projects and resume.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Cpath d='M32 14l18 18-18 18-18-18z' fill='%23ffe600'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -437,7 +437,7 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
   <div class="wrap">
     <div class="head">
       <div><p class="label">Projects</p><h2>Personal projects, and my graduate projects</h2></div>
-      <p class="note">First, two projects I set up on my own: Scrum delivery on a live Jira and Confluence site, and a PMO dashboard in Power BI. Then course projects in project management, applied AI and data analytics from my Master's, where team projects are marked.</p>
+      <p class="note">First, three projects I set up on my own: Scrum delivery on a live Jira and Confluence site, a PMO dashboard in Power BI, and an AI copilot that drafts a fact-checked weekly status report. Then course projects in project management, applied AI and data analytics from my Master's, where team projects are marked.</p>
     </div>
 
     <article class="feature" id="proj-jira" data-id="personal-agile-delivery-in-jira-and-confluence" aria-labelledby="proj-jira-h">
@@ -524,6 +524,48 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
         <figure class="wide">
           <a href="img/pbi-model-view.webp" target="_blank" rel="noopener"><img src="img/pbi-model-view.webp" width="1014" height="778" loading="lazy" alt="Power BI Model view showing the star schema: three dimension tables linked to six fact tables, and a measures table."></a>
           <figcaption>The star schema in Model view: three dimension tables, six fact tables and the measures table.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="feature" id="proj-copilot" data-id="personal-ai-status-report-copilot" aria-labelledby="proj-copilot-h">
+      <div>
+        <p class="kicker"><span class="tag dark">Personal project</span><span>Dec 2026</span><span>Python and Claude</span></p>
+        <h3 id="proj-copilot-h">A weekly status report where AI writes the words and code checks every number</h3>
+        <p class="pitch">I had an AI copilot built that drafts the weekly status report for a fictional insurer's claims-intake program. Python computes every figure and written rules set the red, amber or green status; an AI model writes only the narrative, and a fact-check holds back any draft whose figures do not match the data.</p>
+        <ul class="stats" aria-label="Project in numbers">
+          <li><b>17</b>written rules set the status of 5 dimensions</li>
+          <li><b>45 of 45</b>figures in the AI-drafted narrative matched the data</li>
+          <li><b>5 of 6</b>planted errors caught by the fact-check</li>
+          <li><b>44</b>unit tests passed</li>
+        </ul>
+        <h4>How I built it</h4>
+        <ol class="steps">
+          <li><b>Set the goal.</b> <span class="who me">Me</span> I wanted a status report that a steering committee can trust even when an AI model drafts it, so the model writes only the words and never the numbers.</li>
+          <li><b>Computed every number in code.</b> <span class="who">AI agent, directed by me</span> Claude, Anthropic's AI model, wrote a Python copilot that uses only the standard library. It computes earned value, the go-live forecast, sprint metrics and RAID flags from the program's data files.</li>
+          <li><b>Set the status by written rules.</b> <span class="who">AI agent, directed by me</span> 17 rules, with thresholds in a config file, set red, amber or green for schedule, cost, agile delivery, RAID, and scope and change control. Each rule that fires says which figure crossed which threshold.</li>
+          <li><b>Let AI write only the narrative, then checked it.</b> <span class="who">AI agent, directed by me</span> The model gets a small summary with no personal data and drafts the narrative. A fact-check matches every figure, date and ID in the draft to the computed data, and one mismatch holds the report back.</li>
+          <li><b>Ran it and tested the fact-check.</b> <span class="who">AI agent, directed by me</span> On my PC, Claude Code ran the 44 unit tests, which all passed, then drafted the narrative from the copilot's prompt as any chatbot would. The first draft was held because a correct sprint count sat right after the word "velocity"; the reworded draft passed with 45 of 45 figures supported. A copy with one cost figure changed was held back.</li>
+          <li><b>Read the result.</b> This week the program is red: go-live is forecast 20 working days late, and the cost performance index is 0.923. The report asks the steering committee to decide on a recovery plan that cuts the delay to 10 working days for a net $14,000.</li>
+        </ol>
+        <p class="fine">Halcyra Mutual Insurance is a fictional company, and all of the project's data is simulated. Claude wrote the copilot, and Claude Code ran and checked it on my PC in December 2026. The copilot's live call to the Claude API has not been run yet, because it needs my own paid API key.</p>
+      </div>
+      <div class="shots">
+        <figure class="wide">
+          <a href="img/copilot-status-report.webp" target="_blank" rel="noopener"><img src="img/copilot-status-report.webp" width="1200" height="922" loading="lazy" alt="Weekly status report for the Digital Claims Intake program, week ending 26 Jun 2026, with overall status RED, a fact-check PASS badge for 45 of 45 figures, and an executive summary of schedule, cost, delivery, risks and decisions needed."></a>
+          <figcaption>The weekly status report built from the AI-drafted narrative: overall red, and the fact-check passed 45 of 45 figures.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/copilot-rag-rules.webp" target="_blank" rel="noopener"><img src="img/copilot-rag-rules.webp" width="1200" height="831" loading="lazy" alt="Status by dimension table: schedule, cost, agile delivery and RAID are red and scope and change control is amber, each with the rules that fired and the thresholds they crossed."></a>
+          <figcaption>Status by dimension: each red or amber names the figure and the threshold it crossed.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/copilot-build-checks.webp" target="_blank" rel="noopener"><img src="img/copilot-build-checks.webp" width="1200" height="1021" loading="lazy" alt="PowerShell output of the full rebuild: the template narrative passes 45 of 45 figures, the sample Claude narrative passes 50 of 50, the narrative with planted errors is held at 46 of 51, 44 unit tests pass, and the run ends with ALL CHECKS PASSED."></a>
+          <figcaption>The full rebuild: 44 unit tests pass, the narrative with planted errors is held, and every check passes.</figcaption>
+        </figure>
+        <figure class="wide">
+          <a href="img/copilot-factcheck-hold.webp" target="_blank" rel="noopener"><img src="img/copilot-factcheck-hold.webp" width="1200" height="398" loading="lazy" alt="Fact-check report for a copy of the narrative with one changed figure: result HOLD, 44 of 45 figures supported, and the estimate at completion flagged as $1,117,777 against the computed $1,147,777."></a>
+          <figcaption>One wrong figure is enough: with the estimate at completion changed to $1,117,777, the copy is held back.</figcaption>
         </figure>
       </div>
     </article>

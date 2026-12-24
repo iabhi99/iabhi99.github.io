@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abhijeet Deshpande</title>
-<meta name="claude:search" content="A one-page personal portfolio for a project manager, with a career timeline drawn as a Gantt chart, impact case studies, work history, graduate projects, education, skills and certifications. Visitors scroll the sections, filter projects by type and open the resume or contact links. Clean white and concrete-grey layout with black type and one yellow highlight. Also called a personal website, online resume or CV site.">
+<meta name="claude:search" content="A one-page personal portfolio for a project manager, with a career timeline drawn as a Gantt chart, impact case studies, work history, a featured personal project on a live Jira and Confluence site, graduate projects, education, skills and certifications. Visitors scroll the sections, filter projects by type and open the resume or contact links. Clean white and concrete-grey layout with black type and one yellow highlight. Also called a personal website, online resume or CV site.">
 <meta name="description" content="Abhijeet Deshpande, project manager using AI and automation to cut manual work. Nearly four years of IT delivery, Certified ScrumMaster, Master's in Project Management at Northeastern University (May 2027).">
 <meta property="og:title" content="Abhijeet Deshpande, project manager">
-<meta property="og:description" content="Project manager using AI and automation to cut manual work. Case studies, experience, graduate projects and resume.">
+<meta property="og:description" content="Project manager using AI and automation to cut manual work. Case studies, experience, a personal Jira project, graduate projects and resume.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Cpath d='M32 14l18 18-18 18-18-18z' fill='%23ffe600'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -137,6 +137,32 @@ mark{color:inherit;background:linear-gradient(transparent 58%,var(--yellow) 58% 
 .proj .crs{margin-top:auto;padding-top:10px;font-size:13.5px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 12px}
 .proj .crs b{color:var(--ink);font-weight:700}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--plane);color:var(--ink)}
+.subhead{font-size:22px;font-weight:800;margin-bottom:16px}
+
+/* featured personal project */
+.feature{background:var(--bg);border-radius:22px;padding:clamp(22px,3vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,3.5vw,48px);margin-bottom:clamp(44px,5vw,68px)}
+@media(max-width:980px){.feature{grid-template-columns:minmax(0,1fr)}}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;font-weight:600;color:var(--soft)}
+.tag.dark{background:var(--ink);color:var(--bg)}
+.feature h3{font-size:clamp(24px,2.6vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin-top:14px}
+.feature .pitch{margin-top:12px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;margin-top:20px}
+.stats li{background:var(--plane2);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--soft);line-height:1.3}
+.stats b{display:block;font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.feature h4{font-size:17px;font-weight:800;margin:28px 0 6px}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+.steps li{counter-increment:s;position:relative;padding:12px 0 12px 40px;border-top:1px solid var(--line);font-size:15.5px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:13px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;display:grid;place-items:center}
+.who{display:inline-block;margin-left:4px;font-size:12.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--plane);color:var(--ink);white-space:nowrap;vertical-align:1px}
+.who.me{background:var(--yellow);color:#111}
+.fine{margin-top:14px;font-size:14px;color:var(--soft)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+@media(max-width:480px){.shots{grid-template-columns:minmax(0,1fr)}}
+.shots figure{margin:0}
+.shots figure.wide{grid-column:1/-1}
+.shots a{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{font-size:13px;color:var(--soft);margin-top:6px;line-height:1.35}
 
 /* education */
 .edu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px clamp(28px,5vw,80px)}
@@ -410,9 +436,57 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
 <section class="band alt" id="projects">
   <div class="wrap">
     <div class="head">
-      <div><p class="label">Projects</p><h2>Graduate projects from my Master's at Northeastern</h2></div>
-      <p class="note">Course projects in project management, applied AI and data analytics, from 2025 and 2026. Team projects are marked.</p>
+      <div><p class="label">Projects</p><h2>A personal project, and my graduate projects</h2></div>
+      <p class="note">First, a project I set up on my own: Scrum delivery on a live Jira and Confluence site. Then course projects in project management, applied AI and data analytics from my Master's, where team projects are marked.</p>
     </div>
+
+    <article class="feature" id="proj-jira" aria-labelledby="proj-jira-h">
+      <div>
+        <p class="kicker"><span class="tag dark">Personal project</span><span>Dec 2026</span><span>Jira and Confluence, free plans</span></p>
+        <h3 id="proj-jira-h">Scrum delivery for a claims portal, run on a live Jira and Confluence site</h3>
+        <p class="pitch">I set up a real Jira and Confluence site to run Scrum for a fictional insurer's claims-portal program, from a 67-item backlog to a release forecast. I configured the board myself and directed an AI agent to do the repetitive build.</p>
+        <ul class="stats" aria-label="Project in numbers">
+          <li><b>67</b>work items: epics, stories, bugs and spikes</li>
+          <li><b>7</b>sprints of history in Jira's Velocity Report</li>
+          <li><b>21.6</b>story points completed per sprint, on average</li>
+          <li><b>2</b>automation rules, switched on in the live site</li>
+        </ul>
+        <h4>How I built it</h4>
+        <ol class="steps">
+          <li><b>Set the goal.</b> <span class="who me">Me</span> I wanted to show hiring teams that I can run Scrum in the tools they use, so I picked Jira and Confluence on Atlassian's free plans and a fictional insurer's claims portal as the program to run.</li>
+          <li><b>Set up the site and the board.</b> <span class="who me">Me</span> I created the Atlassian site and the Scrum space, added an In Review column, set work-in-progress limits of 4 in progress and 2 in review, and created Release 1 and Release 2.</li>
+          <li><b>Handed the repetitive build to an AI agent.</b> <span class="who">AI agent, directed by me</span> I directed Claude Code, an AI coding agent, to import the 67-item backlog from a CSV file and replay Sprints 1 to 7 through Jira's API, so that Jira's own Velocity Report shows the team's history.</li>
+          <li><b>Added the project manager's controls.</b> <span class="who">AI agent, directed by me</span> The agent built 8 saved JQL filters, a PM dashboard, 2 automation rules and a 9-page Confluence space with tables that update live from Jira.</li>
+          <li><b>Checked each step and ran the sprint live.</b> <span class="who">AI agent, directed by me</span> Each step was checked against expected totals, such as 67 work items and 236 story points, and recorded in a build log. Sprint 8 runs live on the board over real working days, so its burndown chart comes from real board activity.</li>
+          <li><b>Read the result.</b> The release forecast shows that deferring one epic saves about one sprint: keeping the epic is slower even at the team's best velocity than deferring it at the team's worst.</li>
+        </ol>
+        <p class="fine">Halcyra Mutual Insurance is a fictional company, and all of the project's data is simulated. The Jira and Confluence site is real and was built in December 2026, with Claude Code as the AI agent.</p>
+      </div>
+      <div class="shots">
+        <figure class="wide">
+          <a href="img/jira-velocity-report.webp" target="_blank" rel="noopener"><img src="img/jira-velocity-report.webp" width="1200" height="642" loading="lazy" alt="Jira Velocity Report with grey commitment bars and green completed bars for seven sprints, and an average line at 21.57 story points."></a>
+          <figcaption>Jira's Velocity Report after the replay: points committed and completed in Sprints 1 to 7, averaging 21.57.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/jira-pm-dashboard.webp" target="_blank" rel="noopener"><img src="img/jira-pm-dashboard.webp" width="1200" height="630" loading="lazy" alt="Jira dashboard titled DCI Delivery - PM view, with a Sprint 8 burndown chart that shades the holidays and a sprint health gadget."></a>
+          <figcaption>The PM dashboard on day 1 of Sprint 8, with the holidays shaded on the burndown chart.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/jira-sprint8-backlog.webp" target="_blank" rel="noopener"><img src="img/jira-sprint8-backlog.webp" width="1200" height="613" loading="lazy" alt="Jira backlog showing DCI Sprint 8 with six work items, their releases, epics, statuses and story points, under the sprint goal."></a>
+          <figcaption>Sprint 8 in the backlog: six work items worth 27 story points, under the sprint goal.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/jira-automation-rule.webp" target="_blank" rel="noopener"><img src="img/jira-automation-rule.webp" width="1200" height="762" loading="lazy" alt="Jira automation rule DCI - High-priority bug alert: when a work item is created, if it is a bug with Highest or High priority, add a comment for the Product Owner."></a>
+          <figcaption>Automation rule 1 asks the Product Owner to triage every new Highest or High priority bug.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/confluence-decision-record.webp" target="_blank" rel="noopener"><img src="img/confluence-decision-record.webp" width="1200" height="755" loading="lazy" alt="Confluence page for the change request CR-005 decision record, with a live table of the Jira work items the decision affects."></a>
+          <figcaption>The change-request decision record in Confluence, with a live table of the Jira work items it affects.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <h3 class="subhead">Graduate projects from my Master's at Northeastern</h3>
     <div class="filter" role="group" aria-label="Filter projects">
       <button type="button" id="f-all" data-c="all" aria-pressed="true">All <span>14</span></button>
       <button type="button" id="f-pm" data-c="pm" aria-pressed="false">Project management <span>7</span></button>
@@ -545,7 +619,7 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
     </div>
     <div class="skills">
       <div><h3>Project management</h3><ul class="chips"><li>Scope management</li><li>Scheduling</li><li>Budgeting</li><li>Critical path scheduling</li><li>Risk management</li><li>RAID logs</li><li>Dependency tracking</li><li>Stakeholder management</li><li>Resource allocation</li><li>Status reporting</li><li>Vendor management</li><li>SDLC</li></ul></div>
-      <div><h3>Agile and release delivery</h3><ul class="chips"><li>Sprint planning</li><li>Scrum ceremonies</li><li>User stories and estimation</li><li>Backlog management</li><li>Release management</li><li>Change management</li><li>Go/no-go and rollback planning</li><li>Disaster recovery coordination</li><li>Code review and testing oversight</li></ul></div>
+      <div><h3>Agile and release delivery</h3><ul class="chips"><li>Sprint planning</li><li>Scrum ceremonies</li><li>User stories and estimation</li><li>Backlog management</li><li>Work-in-progress (WIP) limits</li><li>Release management</li><li>Change management</li><li>Go/no-go and rollback planning</li><li>Disaster recovery coordination</li><li>Code review and testing oversight</li></ul></div>
       <div><h3>AI and automation</h3><ul class="chips"><li>Prompt engineering</li><li>AI agent building</li><li>AI technology selection</li><li>AI-assisted development (Claude Code)</li><li>Bayesian networks</li><li>AI planning</li><li>Knowledge representation</li><li>Machine learning classification</li></ul></div>
       <div><h3>Data and analysis</h3><ul class="chips"><li>Regression and residual diagnostics</li><li>Hypothesis testing</li><li>Statistical inference</li><li>Sample-size planning</li><li>Business intelligence</li><li>Data visualization</li><li>Requirements elicitation</li><li>Wireframing in Figma</li></ul></div>
       <div><h3>Tools and technology</h3><ul class="chips"><li>Jira</li><li>Azure DevOps</li><li>ServiceNow</li><li>Microsoft Project</li><li>Notion</li><li>Figma</li><li>Tableau</li><li>Power BI</li><li>Python</li><li>Oracle SQL</li><li>C#</li><li>ASP.NET</li><li>HTML5, CSS, JavaScript</li><li>Microsoft Office</li></ul></div>

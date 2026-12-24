@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abhijeet Deshpande</title>
-<meta name="claude:search" content="A one-page personal portfolio for a project manager, with a career timeline drawn as a Gantt chart, impact case studies, work history, a featured personal project on a live Jira and Confluence site, graduate projects, education, skills and certifications. Visitors scroll the sections, filter projects by type and open the resume or contact links. Clean white and concrete-grey layout with black type and one yellow highlight. Also called a personal website, online resume or CV site.">
+<meta name="claude:search" content="A one-page personal portfolio for a project manager, with a career timeline drawn as a Gantt chart, impact case studies, work history, two featured personal projects (a live Jira and Confluence site and a Power BI PMO dashboard), graduate projects, education, skills and certifications. Visitors scroll the sections, filter projects by type and open the resume or contact links. Clean white and concrete-grey layout with black type and one yellow highlight. Also called a personal website, online resume or CV site.">
 <meta name="description" content="Abhijeet Deshpande, project manager using AI and automation to cut manual work. Nearly four years of IT delivery, Certified ScrumMaster, Master's in Project Management at Northeastern University (May 2027).">
 <meta property="og:title" content="Abhijeet Deshpande, project manager">
-<meta property="og:description" content="Project manager using AI and automation to cut manual work. Case studies, experience, a personal Jira project, graduate projects and resume.">
+<meta property="og:description" content="Project manager using AI and automation to cut manual work. Case studies, experience, personal Jira and Power BI projects, graduate projects and resume.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Cpath d='M32 14l18 18-18 18-18-18z' fill='%23ffe600'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -436,8 +436,8 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
 <section class="band alt" id="projects">
   <div class="wrap">
     <div class="head">
-      <div><p class="label">Projects</p><h2>A personal project, and my graduate projects</h2></div>
-      <p class="note">First, a project I set up on my own: Scrum delivery on a live Jira and Confluence site. Then course projects in project management, applied AI and data analytics from my Master's, where team projects are marked.</p>
+      <div><p class="label">Projects</p><h2>Personal projects, and my graduate projects</h2></div>
+      <p class="note">First, two projects I set up on my own: Scrum delivery on a live Jira and Confluence site, and a PMO dashboard in Power BI. Then course projects in project management, applied AI and data analytics from my Master's, where team projects are marked.</p>
     </div>
 
     <article class="feature" id="proj-jira" data-id="personal-agile-delivery-in-jira-and-confluence" aria-labelledby="proj-jira-h">
@@ -482,6 +482,48 @@ footer{margin-top:56px;display:flex;flex-wrap:wrap;justify-content:space-between
         <figure>
           <a href="img/confluence-decision-record.webp" target="_blank" rel="noopener"><img src="img/confluence-decision-record.webp" width="1200" height="755" loading="lazy" alt="Confluence page for the change request CR-005 decision record, with a live table of the Jira work items the decision affects."></a>
           <figcaption>The change-request decision record in Confluence, with a live table of the Jira work items it affects.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="feature" id="proj-pbi" aria-labelledby="proj-pbi-h">
+      <div>
+        <p class="kicker"><span class="tag dark">Personal project</span><span>Dec 2026</span><span>Power BI Desktop</span></p>
+        <h3 id="proj-pbi-h">A PMO dashboard that shows which of 12 projects need a decision</h3>
+        <p class="pitch">I had a Power BI dashboard built for a fictional insurer's portfolio of 12 IT projects, where each project's red, amber or green status is calculated from written rules instead of chosen by its manager. An AI agent did the build on my PC and checked every figure against the specification.</p>
+        <ul class="stats" aria-label="Project in numbers">
+          <li><b>12</b>projects worth $10.39M in one view</li>
+          <li><b>51</b>DAX measures, from earned value to capacity gaps</li>
+          <li><b>3</b>report pages, plus a hover tooltip and bookmarks</li>
+          <li><b>52 of 52</b>figures matched the expected values</li>
+        </ul>
+        <h4>How I built it</h4>
+        <ol class="steps">
+          <li><b>Set the goal.</b> <span class="who me">Me</span> I wanted one page that tells a steering committee where to act, with status colors that anyone can recompute from the data, built in Power BI Desktop.</li>
+          <li><b>Modeled the data.</b> <span class="who">AI agent, directed by me</span> Claude Code, an AI coding agent, wrote the report as a Power BI Project: 9 tables in a star schema joined by 11 one-way relationships, so one slicer filters every page the same way.</li>
+          <li><b>Wrote the measures and the status rules.</b> <span class="who">AI agent, directed by me</span> 51 DAX measures compute earned value, schedule slip, risk exposure and capacity gaps. For example, a project's schedule turns red when its SPI falls below 0.90 or its forecast finish slips more than 21 days.</li>
+          <li><b>Built the pages.</b> <span class="who">AI agent, directed by me</span> The report has a portfolio overview, a drill-through page for each project, a risks and capacity page, a hover tooltip and an "Exceptions only" bookmark.</li>
+          <li><b>Checked the numbers.</b> <span class="who">AI agent, directed by me</span> The agent opened the report in Power BI Desktop and compared 52 figures with the build guide's expected values. All 52 matched after it fixed two measures that did not work as written.</li>
+          <li><b>Read the result.</b> At the June status date, the portfolio is forecast $611K over its $10.39M budget, and the rules flag one project whose manager reported green but whose data says amber.</li>
+        </ol>
+        <p class="fine">Halcyra Mutual Insurance is a fictional company, and all of the project's data is simulated. The report was built in December 2026 in Power BI Desktop, with Claude Code as the AI agent.</p>
+      </div>
+      <div class="shots">
+        <figure class="wide">
+          <a href="img/pbi-portfolio-overview.webp" target="_blank" rel="noopener"><img src="img/pbi-portfolio-overview.webp" width="1016" height="572" loading="lazy" alt="Power BI portfolio overview page with a health score of 49, a project table with rule-based status icons, an SPI versus CPI scatter chart, a monthly status trend and forecast overrun bars."></a>
+          <figcaption>Page 1, the portfolio overview at the June 2026 status date: a health score of 49 and two projects red.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/pbi-dci-drillthrough.webp" target="_blank" rel="noopener"><img src="img/pbi-dci-drillthrough.webp" width="1024" height="465" loading="lazy" alt="Power BI drill-through page for the Digital Claims Intake program, showing Red status, SPI 0.91, CPI 0.92, an S-curve of planned value, earned value and actual cost, and its open risks."></a>
+          <figcaption>Page 2, the drill-through for the claims-portal program: red, with SPI 0.91 and CPI 0.92.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/pbi-risks-capacity.webp" target="_blank" rel="noopener"><img src="img/pbi-risks-capacity.webp" width="1016" height="572" loading="lazy" alt="Power BI risks and capacity page with a probability and impact heat map, the top open threats and team demand against capacity."></a>
+          <figcaption>Page 3, risks and capacity: QA testing is 1.4 FTE short in June 2026.</figcaption>
+        </figure>
+        <figure class="wide">
+          <a href="img/pbi-model-view.webp" target="_blank" rel="noopener"><img src="img/pbi-model-view.webp" width="1014" height="778" loading="lazy" alt="Power BI Model view showing the star schema: three dimension tables linked to six fact tables, and a measures table."></a>
+          <figcaption>The star schema in Model view: three dimension tables, six fact tables and the measures table.</figcaption>
         </figure>
       </div>
     </article>

@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halcyra PMO portfolio dashboard - preview (fictional case study)</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface: #ffffff; --surface-2: #f3f3f3; --page: #f9f9f9;
+  --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10); --hover: rgba(37,125,224,0.07); --selected: rgba(37,125,224,0.13);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --deemph: #c2c2c2;
+  --div-neg: #ec4647; --div-pos: #257de0;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d; --neutral: #8a8a8a;
+  --up-good: #006c10; --down-bad: #c02f30;
+  --h1: #cce3fd; --h2: #9dc8f7; --h3: #6aabf1; --h4: #338ced; --h5: #2370cd; --h6: #1757ac;
+  --h1t: #191919; --h2t: #191919; --h3t: #191919; --h4t: #0b0b0b; --h5t: #ffffff; --h6t: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface: #191919; --surface-2: #242424; --page: #0b0b0b;
+    --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,0.10); --hover: rgba(51,140,237,0.10); --selected: rgba(51,140,237,0.20);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --deemph: #474747;
+    --div-neg: #eb6263; --div-pos: #338ced; --up-good: #53c556; --down-bad: #eb6263;
+    --h1: #0e3d7e; --h2: #0f4a96; --h3: #1757ac; --h4: #2370cd; --h5: #519ced; --h6: #84b9f3;
+    --h1t: #ffffff; --h2t: #ffffff; --h3t: #ffffff; --h4t: #ffffff; --h5t: #0b0b0b; --h6t: #0b0b0b;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface: #191919; --surface-2: #242424; --page: #0b0b0b;
+  --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+  --border: rgba(255,255,255,0.10); --hover: rgba(51,140,237,0.10); --selected: rgba(51,140,237,0.20);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --deemph: #474747;
+  --div-neg: #eb6263; --div-pos: #338ced; --up-good: #53c556; --down-bad: #eb6263;
+  --h1: #0e3d7e; --h2: #0f4a96; --h3: #1757ac; --h4: #2370cd; --h5: #519ced; --h6: #84b9f3;
+  --h1t: #ffffff; --h2t: #ffffff; --h3t: #ffffff; --h4t: #ffffff; --h5t: #0b0b0b; --h6t: #0b0b0b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--page); color: var(--ink); min-height: 100vh;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 20px 24px 32px; }
+.wrap { max-width: 1360px; margin: 0 auto; }
+.disclaimer { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--surface);
+  border: 1px solid var(--border); color: var(--ink); font-size: 13px; }
+h1 { font-size: 22px; font-weight: 600; margin: 4px 0 2px; }
+.sub { color: var(--ink-2); margin: 0 0 14px; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 16px; }
+.filters label { color: var(--ink-2); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+select, button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 5px 8px; }
+button { cursor: pointer; }
+select:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.hint { color: var(--ink-2); font-size: 13px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .label { color: var(--ink-2); font-size: 13px; }
+.tile .value { font-size: 28px; font-weight: 600; line-height: 1.2; margin: 4px 0 2px; }
+.tile.hero .value { font-size: 52px; line-height: 1.05; }
+.tile .value small { font-size: 16px; color: var(--ink-2); font-weight: 500; }
+.tile .note { color: var(--ink-2); font-size: 12.5px; }
+.delta { font-size: 12.5px; font-weight: 600; }
+.delta.good { color: var(--up-good); } .delta.bad { color: var(--down-bad); } .delta.flat { color: var(--ink-2); }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+  grid-column: span 6; min-width: 0; }
+.card.w12 { grid-column: span 12; } .card.w8 { grid-column: span 8; } .card.w4 { grid-column: span 4; }
+@media (max-width: 1100px) { .card, .card.w8, .card.w4 { grid-column: span 12; } }
+.card h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
+.card .what { color: var(--ink-2); font-size: 13px; margin: 0 0 10px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 11px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+svg .tick { font-variant-numeric: tabular-nums; }
+svg .ink { fill: var(--ink); }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.axisline { stroke: var(--axis); stroke-width: 1; }
+.refline { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+table { border-collapse: collapse; width: 100%; }
+.ptable { font-size: 13px; }
+.ptable th { text-align: left; color: var(--ink-2); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--axis);
+  white-space: nowrap; }
+.ptable td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+.ptable td.num, .ptable th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ptable tbody tr { cursor: pointer; }
+.ptable tbody tr:hover { background: var(--hover); }
+.ptable tbody tr[aria-selected="true"] { background: var(--selected); }
+.ptable .pname { font-weight: 600; } .ptable .pcode { color: var(--ink-2); font-size: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.chip svg { width: 12px; height: 12px; display: inline-block; flex: none; }
+.mismatch { display: block; color: var(--ink-2); font-size: 11.5px; }
+.trend { display: inline-flex; gap: 3px; }
+.trend svg { width: 11px; height: 11px; }
+.scroll { overflow-x: auto; }
+details.tv { margin-top: 10px; font-size: 12.5px; }
+details.tv summary { cursor: pointer; color: var(--ink-2); }
+details.tv table { margin-top: 6px; }
+details.tv th, details.tv td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+details.tv th { color: var(--ink-2); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); margin: 2px 0 8px; }
+.legend .key { display: inline-flex; align-items: center; gap: 6px; }
+.legend .key b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend svg { width: 18px; height: 10px; display: inline-block; }
+.pcard h3 { font-size: 16px; margin: 0 0 2px; }
+.pcard .meta { color: var(--ink-2); font-size: 12.5px; margin: 0 0 8px; }
+.pcard .comment { margin: 8px 0 10px; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin: 0 0 12px; }
+.metrics div { font-size: 12px; color: var(--ink-2); }
+.metrics b { display: block; font-size: 15px; color: var(--ink); font-weight: 600; }
+.mini { list-style: none; padding: 0; margin: 4px 0 12px; font-size: 13px; }
+.mini li { padding: 4px 0; border-bottom: 1px solid var(--grid); display: flex; gap: 8px; }
+.mini .score { flex: none; min-width: 26px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--axis); border-radius: 4px; font-size: 12px; height: 20px; line-height: 18px; }
+.mini .owner { color: var(--ink-2); font-size: 12px; display: block; }
+h4 { font-size: 13px; margin: 10px 0 2px; color: var(--ink-2); font-weight: 600; }
+.rules table { font-size: 13px; }
+.rules th, .rules td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+.rules th { color: var(--ink-2); font-weight: 500; }
+footer { color: var(--ink-2); font-size: 12.5px; margin-top: 18px; }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; max-width: 320px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+#tip .t-title { color: var(--ink-2); margin-bottom: 4px; }
+#tip .t-row { display: flex; align-items: center; gap: 6px; }
+#tip .t-row b { font-variant-numeric: tabular-nums; }
+#tip .t-key { width: 12px; height: 2px; display: inline-block; flex: none; }
+#jsStatus { color: var(--crit); font-weight: 600; }
+.hit { fill: transparent; cursor: pointer; }
+.hit:focus { outline: none; }
+.hit:focus-visible { stroke: var(--s1); stroke-width: 2; }
+</style>
+</head>
+<body><div role="note" style="position:relative;z-index:9999;margin:0;padding:10px 18px;background:#111;color:#fff;font:14px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;border-bottom:4px solid #ffe600"><a href="../index.html#proj-pbi" style="color:#ffe600;font-weight:700;text-decoration:none">&larr; Back to Abhijeet Deshpande's portfolio</a><span style="opacity:.6"> &nbsp;|&nbsp; </span>This is an interactive web version of my Power BI dashboard's design, generated by the project's Python build from the same simulated data. The Power BI report itself opens only in Power BI Desktop.</div>
+<div class="viz-root">
+<div class="wrap">
+  <p class="disclaimer" role="note"><strong>Portfolio case study.</strong> Halcyra Mutual Insurance is a fictional company and all data is simulated. This page previews the target Power BI design; it is not a Power BI export.</p>
+  <h1>Halcyra IT project portfolio: schedule, cost, risk and capacity in one view</h1>
+  <p class="sub">PMO monthly portfolio review &middot; status date <span id="statusLabel"></span> &middot; 12 projects &middot; status colors follow written rules, shown at the bottom of the page</p>
+  <noscript><p>This preview needs JavaScript to draw the charts.</p></noscript>
+  <p id="jsStatus" hidden></p>
+  <section class="filters" aria-label="Filters for every chart on the page">
+    <label for="fDate">Status date <select id="fDate"></select></label>
+    <label for="fDept">Sponsor department <select id="fDept"></select></label>
+    <button type="button" id="fReset">Reset filters</button>
+    <span class="hint">Select a project row or a dot to open its drill-through panel.</span>
+  </section>
+  <section class="kpis" id="kpis" aria-label="Portfolio key figures"></section>
+  <div class="grid">
+    <article class="card w12" aria-labelledby="tTable">
+      <h2 id="tTable"></h2>
+      <p class="what">Every project at the status date. Status uses icons and words, not color alone. "PM reported" shows where the project manager's own status differs from the rules.</p>
+      <div class="scroll" id="projTable"></div>
+    </article>
+    <article class="card" aria-labelledby="tScatter">
+      <h2 id="tScatter"></h2>
+      <p class="what">Each in-flight project by cost performance (CPI, across) and schedule performance (SPI, up). Dashed lines mark 1.0, which means on plan.</p>
+      <div id="scatter"></div>
+      <details class="tv"><summary>Show the numbers</summary><div id="scatterTable"></div></details>
+    </article>
+    <article class="card" aria-labelledby="tVac">
+      <h2 id="tVac"></h2>
+      <p class="what">Variance at completion (VAC) = budget at completion minus estimate at completion (CPI method). Below zero means a forecast overrun.</p>
+      <div id="vac"></div>
+      <details class="tv"><summary>Show the numbers</summary><div id="vacTable"></div></details>
+    </article>
+    <article class="card w8" aria-labelledby="tCurve">
+      <h2 id="tCurve"></h2>
+      <p class="what">Drill-through: cumulative planned value (PV), earned value (EV) and actual cost (AC) by week for the selected project.</p>
+      <div class="legend" id="curveLegend"></div>
+      <div id="curve"></div>
+      <details class="tv"><summary>Show the numbers</summary><div id="curveTable"></div></details>
+    </article>
+    <article class="card w4 pcard" aria-labelledby="tCard">
+      <h2 id="tCard">Selected project</h2>
+      <div id="pcard"></div>
+    </article>
+    <article class="card" aria-labelledby="tHeat">
+      <h2 id="tHeat"></h2>
+      <p class="what">Open threats at the status date by probability and impact. The red outline marks the high zone (probability &times; impact &ge; 12).</p>
+      <div id="heat"></div>
+      <h4>Highest-scoring open threats</h4>
+      <ul class="mini" id="topRisks"></ul>
+      <details class="tv"><summary>Show the numbers</summary><div id="heatTable"></div></details>
+    </article>
+    <article class="card" aria-labelledby="tCap">
+      <h2 id="tCap"></h2>
+      <p class="what">Planned FTE demand from all projects (bar) against each shared team's capacity (black tick) in the status month. With a department selected, its share of demand is blue and the rest is gray.</p>
+      <div class="legend" id="capLegend"></div>
+      <div id="cap"></div>
+      <details class="tv"><summary>Show the numbers</summary><div id="capTable"></div></details>
+    </article>
+    <article class="card w12 rules" aria-labelledby="tRules">
+      <h2 id="tRules">How status is calculated (the same rules drive the Power BI measures)</h2>
+      <p class="what">A rule replaces opinion: anyone can recompute a project's color from its numbers.</p>
+      <table>
+        <thead><tr><th>Status</th><th>Red when</th><th>Amber when</th><th>Green when</th></tr></thead>
+        <tbody>
+          <tr><td>Schedule</td><td>SPI below 0.90, or forecast finish more than 21 days late</td><td>SPI below 0.95, or more than 7 days late</td><td>Otherwise</td></tr>
+          <tr><td>Cost</td><td>CPI below 0.90</td><td>CPI below 0.95</td><td>Otherwise</td></tr>
+          <tr><td>Scope</td><td>Approved change cost above 10% of budget</td><td>A scope change request is waiting for a decision, or approved changes exceed 5% of budget</td><td>Otherwise</td></tr>
+          <tr><td>Overall</td><td>Any of the three is red</td><td>Any of the three is amber</td><td>All three are green</td></tr>
+          <tr><td>Health score</td><td colspan="3">Budget-weighted average of in-flight projects: green scores 100, amber 50 and red 0.</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </div>
+  <footer>
+    <p>Portfolio case study. Halcyra Mutual Insurance is a fictional company and all data is simulated. Digital Claims Intake (DCI) figures come from the shared case data; the other 11 projects, the teams and the benefits were simulated for this dashboard.</p>
+    <p>Source: dataset\*.csv, written by build\generate_pmo_dataset.py. This page was built by build\build_preview_html.py and runs offline with no external files.</p>
+  </footer>
+</div>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+(function () {
+  var t = new URLSearchParams(window.location.search).get('theme');
+  if (t === 'light' || t === 'dark') { document.documentElement.setAttribute('data-theme', t); }
+})();
+window.addEventListener('error', function (e) {
+  var box = document.getElementById('jsStatus');
+  box.textContent = 'Script error: ' + e.message;
+  box.hidden = false;
+  document.body.setAttribute('data-rendered', 'error');
+});
+</script>
+<script id="pmo-data" type="application/json">{"meta":{"dataDate":"2026-06-26","snapshots":["2026-02-27","2026-03-27","2026-04-24","2026-05-29","2026-06-26"]},"projects":[{"id":"P01","code":"DCI","name":"Digital Claims Intake (DCI)","dept":"Claims Operations","sponsor":"VP, Claims Operations","objective":"Digital self-service for customers and agents","method":"Hybrid","bac":1058930.0,"start":"2026-02-02","finish":"2026-09-15","pm":"Project Manager (portfolio author)"},{"id":"P02","code":"PAC","name":"Policy admin cloud migration","dept":"Policy and Underwriting","sponsor":"VP, Policy Administration","objective":"Modernize core platforms","method":"Hybrid","bac":2450000.0,"start":"2025-10-06","finish":"2026-12-18","pm":"Senior Project Manager"},{"id":"P03","code":"AGP","name":"Agent portal refresh","dept":"Distribution and Service","sponsor":"VP, Agency Distribution","objective":"Digital self-service for customers and agents","method":"Agile","bac":640000.0,"start":"2026-01-12","finish":"2026-08-28","pm":"Delivery Manager (agile)"},{"id":"P04","code":"DWM","name":"Data warehouse modernization","dept":"Finance","sponsor":"Chief Financial Officer","objective":"Better decisions with data","method":"Hybrid","bac":1320000.0,"start":"2025-11-03","finish":"2026-11-20","pm":"Senior Project Manager"},{"id":"P05","code":"MFA","name":"Workforce MFA rollout","dept":"Information Technology","sponsor":"Chief Information Security Officer","objective":"Security and regulatory compliance","method":"Predictive","bac":210000.0,"start":"2026-01-05","finish":"2026-04-24","pm":"Project Manager"},{"id":"P06","code":"CCT","name":"Contact-center telephony upgrade","dept":"Distribution and Service","sponsor":"VP, Customer Service","objective":"Modernize core platforms","method":"Predictive","bac":780000.0,"start":"2026-03-02","finish":"2026-10-30","pm":"Project Manager"},{"id":"P07","code":"FRA","name":"Fraud analytics","dept":"Claims Operations","sponsor":"Director, Special Investigations","objective":"Better decisions with data","method":"Agile","bac":560000.0,"start":"2026-02-16","finish":"2026-10-16","pm":"Delivery Manager (agile)"},{"id":"P08","code":"RRA","name":"Regulatory reporting automation","dept":"Finance","sponsor":"Corporate Controller","objective":"Security and regulatory compliance","method":"Predictive","bac":430000.0,"start":"2026-01-19","finish":"2026-07-31","pm":"Project Manager"},{"id":"P09","code":"BPO","name":"Billing payment options","dept":"Distribution and Service","sponsor":"Director, Billing Operations","objective":"Digital self-service for customers and agents","method":"Agile","bac":380000.0,"start":"2026-04-06","finish":"2026-09-25","pm":"Delivery Manager (agile)"},{"id":"P10","code":"URE","name":"Underwriting rules engine","dept":"Policy and Underwriting","sponsor":"Chief Underwriting Officer","objective":"Modernize core platforms","method":"Hybrid","bac":1150000.0,"start":"2026-07-06","finish":"2027-05-28","pm":"Senior Project Manager"},{"id":"P11","code":"HRS","name":"HR system upgrade","dept":"Human Resources","sponsor":"Chief Human Resources Officer","objective":"Modernize core platforms","method":"Predictive","bac":520000.0,"start":"2026-02-02","finish":"2026-08-14","pm":"Project Manager"},{"id":"P12","code":"NET","name":"Network refresh","dept":"Information Technology","sponsor":"Chief Information Officer","objective":"Modernize core platforms","method":"Predictive","bac":890000.0,"start":"2025-12-01","finish":"2026-10-09","pm":"Infrastructure Project Manager"}],"status":[{"pid":"P01","date":"2026-02-27","life":"In progress","phase":"Planning","pv":47064.0,"ev":47064.0,"ac":47806.0,"pct":0.0444,"fc":"2026-09-15","slip":0,"ohr":2,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Gate 1 approved the DCI charter on 13 Feb 2026, and planning is on schedule."},{"pid":"P01","date":"2026-03-27","life":"In progress","phase":"Build","pv":256710.0,"ev":250493.0,"ac":259382.0,"pct":0.2366,"fc":"2026-09-15","slip":0,"ohr":3,"pcr":0,"psc":0,"appr":9500.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Gate 2 approved the DCI plan on 13 Mar 2026, and Sprint 1 accepted 18 of 21 committed points."},{"pid":"P01","date":"2026-04-24","life":"In progress","phase":"Build","pv":441770.0,"ev":430113.0,"ac":447992.0,"pct":0.4062,"fc":"2026-09-15","slip":0,"ohr":3,"pcr":0,"psc":0,"appr":9500.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"DCI Sprint 3 accepted all 26 committed points, and cost and schedule are inside tolerance."},{"pid":"P01","date":"2026-05-29","life":"In progress","phase":"Build","pv":637874.0,"ev":591885.0,"ac":636568.0,"pct":0.5589,"fc":"2026-09-25","slip":10,"ohr":2,"pcr":0,"psc":0,"appr":9500.0,"rs":"Amber","rc":"Amber","rsc":"Green","ro":"Amber","rrep":"Amber","comment":"One of the two DCI QA testers resigned in Sprint 5, and the legacy claims sandbox missed its 18 May date, so the Project Manager forecasts a 10-day slip."},{"pid":"P01","date":"2026-06-26","life":"In progress","phase":"Build","pv":765550.0,"ev":698458.0,"ac":757061.0,"pct":0.6596,"fc":"2026-10-13","slip":28,"ohr":2,"pcr":3,"psc":2,"appr":9500.0,"rs":"Red","rc":"Amber","rsc":"Amber","ro":"Red","rrep":"Red","comment":"Without recovery, DCI go-live moves from 13 Aug to 11 Sep 2026 because the legacy claims sandbox arrived three weeks late and test capacity fell; the steering committee must decide change requests CR-004 and CR-005."},{"pid":"P02","date":"2026-02-27","life":"In progress","phase":"Build","pv":620320.0,"ev":601710.0,"ac":613990.0,"pct":0.2456,"fc":"2026-12-18","slip":0,"ohr":3,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Policy admin cloud migration reports SPI 0.97 and CPI 0.98, with a forecast finish of 18 Dec 2026 (0 days from baseline)."},{"pid":"P02","date":"2026-03-27","life":"In progress","phase":"Build","pv":836705.0,"ev":794870.0,"ac":836705.0,"pct":0.3244,"fc":"2026-12-25","slip":7,"ohr":3,"pcr":0,"psc":0,"appr":45000.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Policy admin cloud migration reports SPI 0.95 and CPI 0.95, with a forecast finish of 25 Dec 2026 (7 days from baseline)."},{"pid":"P02","date":"2026-04-24","life":"In progress","phase":"Build","pv":1065982.0,"ev":980703.0,"ac":1065982.0,"pct":0.4003,"fc":"2027-01-01","slip":14,"ohr":4,"pcr":1,"psc":1,"appr":45000.0,"rs":"Amber","rc":"Amber","rsc":"Amber","ro":"Amber","rrep":"Amber","comment":"Policy admin cloud migration reports SPI 0.92 and CPI 0.92, with a forecast finish of 1 Jan 2027 (14 days from baseline)."},{"pid":"P02","date":"2026-05-29","life":"In progress","phase":"Build","pv":1359008.0,"ev":1209517.0,"ac":1359008.0,"pct":0.4937,"fc":"2027-01-15","slip":28,"ohr":4,"pcr":1,"psc":1,"appr":120000.0,"rs":"Red","rc":"Red","rsc":"Amber","ro":"Red","rrep":"Red","comment":"Policy admin cloud migration reports SPI 0.89 and CPI 0.89, with a forecast finish of 15 Jan 2027 (28 days from baseline)."},{"pid":"P02","date":"2026-06-26","life":"In progress","phase":"Build","pv":1589211.0,"ev":1366721.0,"ac":1570944.0,"pct":0.5578,"fc":"2027-01-29","slip":42,"ohr":4,"pcr":2,"psc":2,"appr":120000.0,"rs":"Red","rc":"Red","rsc":"Amber","ro":"Red","rrep":"Red","comment":"Policy data conversion defects forced a third test-migration cycle, so the forecast finish moved 42 days to 29 Jan 2027 and the Senior Project Manager is asking the steering committee to approve a re-plan."},{"pid":"P03","date":"2026-02-27","life":"In progress","phase":"Planning","pv":67641.0,"ev":67641.0,"ac":66971.0,"pct":0.1057,"fc":"2026-08-28","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Agent portal refresh reports SPI 1.00 and CPI 1.01, with a forecast finish of 28 Aug 2026 (0 days from baseline)."},{"pid":"P03","date":"2026-03-27","life":"In progress","phase":"Build","pv":158491.0,"ev":156906.0,"ac":153829.0,"pct":0.2452,"fc":"2026-08-28","slip":0,"ohr":0,"pcr":1,"psc":1,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Amber","ro":"Amber","rrep":"Amber","comment":"Agent portal refresh reports SPI 0.99 and CPI 1.02, with a forecast finish of 28 Aug 2026 (0 days from baseline)."},{"pid":"P03","date":"2026-04-24","life":"In progress","phase":"Build","pv":269660.0,"ev":264267.0,"ac":261650.0,"pct":0.4129,"fc":"2026-08-28","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":12000.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Agent portal refresh reports SPI 0.98 and CPI 1.01, with a forecast finish of 28 Aug 2026 (0 days from baseline)."},{"pid":"P03","date":"2026-05-29","life":"In progress","phase":"Build","pv":415528.0,"ev":403062.0,"ac":395159.0,"pct":0.6298,"fc":"2026-08-31","slip":3,"ohr":0,"pcr":0,"psc":0,"appr":12000.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Agent portal refresh reports SPI 0.97 and CPI 1.02, with a forecast finish of 31 Aug 2026 (3 days from baseline)."},{"pid":"P03","date":"2026-06-26","life":"In progress","phase":"Test","pv":520411.0,"ev":510003.0,"ac":500003.0,"pct":0.7969,"fc":"2026-08-31","slip":3,"ohr":0,"pcr":0,"psc":0,"appr":12000.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"The agent portal team met its June sprint goals, and the forecast finish is 3 days behind baseline, inside the 7-day green tolerance."},{"pid":"P04","date":"2026-02-27","life":"In progress","phase":"Build","pv":291237.0,"ev":288325.0,"ac":297242.0,"pct":0.2184,"fc":"2026-11-20","slip":0,"ohr":2,"pcr":0,"psc":0,"appr":25000.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Data warehouse modernization reports SPI 0.99 and CPI 0.97, with a forecast finish of 20 Nov 2026 (0 days from baseline)."},{"pid":"P04","date":"2026-03-27","life":"In progress","phase":"Build","pv":421305.0,"ev":412879.0,"ac":434609.0,"pct":0.3128,"fc":"2026-11-20","slip":0,"ohr":2,"pcr":0,"psc":0,"appr":25000.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Data warehouse modernization reports SPI 0.98 and CPI 0.95, with a forecast finish of 20 Nov 2026 (0 days from baseline)."},{"pid":"P04","date":"2026-04-24","life":"In progress","phase":"Build","pv":561843.0,"ev":544988.0,"ac":579774.0,"pct":0.4129,"fc":"2026-11-25","slip":5,"ohr":2,"pcr":0,"psc":0,"appr":25000.0,"rs":"Green","rc":"Amber","rsc":"Green","ro":"Amber","rrep":"Amber","comment":"Data warehouse modernization reports SPI 0.97 and CPI 0.94, with a forecast finish of 25 Nov 2026 (5 days from baseline)."},{"pid":"P04","date":"2026-05-29","life":"In progress","phase":"Build","pv":742738.0,"ev":713028.0,"ac":766697.0,"pct":0.5402,"fc":"2026-11-25","slip":5,"ohr":2,"pcr":0,"psc":0,"appr":25000.0,"rs":"Green","rc":"Amber","rsc":"Green","ro":"Amber","rrep":"Amber","comment":"Data warehouse modernization reports SPI 0.96 and CPI 0.93, with a forecast finish of 25 Nov 2026 (5 days from baseline)."},{"pid":"P04","date":"2026-06-26","life":"In progress","phase":"Build","pv":884028.0,"ev":848667.0,"ac":922464.0,"pct":0.6429,"fc":"2026-11-25","slip":5,"ohr":2,"pcr":0,"psc":0,"appr":25000.0,"rs":"Green","rc":"Amber","rsc":"Green","ro":"Amber","rrep":"Amber","comment":"Cloud compute costs for loading claims history ran above estimate, so the data warehouse CPI fell to 0.92 and the Senior Project Manager asked the vendor for reserved-capacity pricing."},{"pid":"P05","date":"2026-02-27","life":"In progress","phase":"Build","pv":100666.0,"ev":100666.0,"ac":98692.0,"pct":0.4794,"fc":"2026-04-24","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Workforce MFA rollout reports SPI 1.00 and CPI 1.02, with a forecast finish of 24 Apr 2026 (0 days from baseline)."},{"pid":"P05","date":"2026-03-27","life":"In progress","phase":"Test","pv":175547.0,"ev":172036.0,"ac":167025.0,"pct":0.8192,"fc":"2026-04-24","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Workforce MFA rollout reports SPI 0.98 and CPI 1.03, with a forecast finish of 24 Apr 2026 (0 days from baseline)."},{"pid":"P05","date":"2026-04-24","life":"In progress","phase":"Deploy","pv":210000.0,"ev":203700.0,"ac":197767.0,"pct":0.97,"fc":"2026-05-01","slip":7,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Workforce MFA rollout reports SPI 0.97 and CPI 1.03, with a forecast finish of 1 May 2026 (7 days from baseline)."},{"pid":"P05","date":"2026-05-29","life":"Closed","phase":"Closed","pv":210000.0,"ev":210000.0,"ac":203500.0,"pct":1.0,"fc":"2026-05-01","slip":7,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Complete","rc":"Complete","rsc":"Complete","ro":"Complete","rrep":"Complete","comment":"Workforce MFA rollout closed on 1 May 2026."},{"pid":"P05","date":"2026-06-26","life":"Closed","phase":"Closed","pv":210000.0,"ev":210000.0,"ac":203500.0,"pct":1.0,"fc":"2026-05-01","slip":7,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Complete","rc":"Complete","rsc":"Complete","ro":"Complete","rrep":"Complete","comment":"The workforce MFA rollout closed on 1 May 2026, one week after its baseline finish and under budget."},{"pid":"P06","date":"2026-02-27","life":"Not started","phase":"Not started","pv":0.0,"ev":0.0,"ac":0.0,"pct":0.0,"fc":"2026-10-30","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Not started","rc":"Not started","rsc":"Not started","ro":"Not started","rrep":"Not started","comment":"Contact-center telephony upgrade has not started; its baseline start is 2 Mar 2026."},{"pid":"P06","date":"2026-03-27","life":"In progress","phase":"Initiation","pv":23253.0,"ev":23253.0,"ac":23488.0,"pct":0.0298,"fc":"2026-10-30","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Contact-center telephony upgrade reports SPI 1.00 and CPI 0.99, with a forecast finish of 30 Oct 2026 (0 days from baseline)."},{"pid":"P06","date":"2026-04-24","life":"In progress","phase":"Planning","pv":95850.0,"ev":96808.0,"ac":98784.0,"pct":0.1241,"fc":"2026-10-30","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Contact-center telephony upgrade reports SPI 1.01 and CPI 0.98, with a forecast finish of 30 Oct 2026 (0 days from baseline)."},{"pid":"P06","date":"2026-05-29","life":"In progress","phase":"Build","pv":234410.0,"ev":236754.0,"ac":244076.0,"pct":0.3035,"fc":"2026-10-30","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Contact-center telephony upgrade reports SPI 1.01 and CPI 0.97, with a forecast finish of 30 Oct 2026 (0 days from baseline)."},{"pid":"P06","date":"2026-06-26","life":"In progress","phase":"Build","pv":365840.0,"ev":369498.0,"ac":380926.0,"pct":0.4737,"fc":"2026-10-30","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Carrier number porting for the first two call-center sites is booked, and telephony schedule and cost are on plan."},{"pid":"P07","date":"2026-02-27","life":"In progress","phase":"Initiation","pv":3366.0,"ev":3366.0,"ac":3366.0,"pct":0.006,"fc":"2026-10-16","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Fraud analytics reports SPI 1.00 and CPI 1.00, with a forecast finish of 16 Oct 2026 (0 days from baseline)."},{"pid":"P07","date":"2026-03-27","life":"In progress","phase":"Planning","pv":38945.0,"ev":38166.0,"ac":38166.0,"pct":0.0682,"fc":"2026-10-16","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Fraud analytics reports SPI 0.98 and CPI 1.00, with a forecast finish of 16 Oct 2026 (0 days from baseline)."},{"pid":"P07","date":"2026-04-24","life":"In progress","phase":"Build","pv":105006.0,"ev":101856.0,"ac":102885.0,"pct":0.1819,"fc":"2026-10-16","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Fraud analytics reports SPI 0.97 and CPI 0.99, with a forecast finish of 16 Oct 2026 (0 days from baseline)."},{"pid":"P07","date":"2026-05-29","life":"In progress","phase":"Build","pv":214592.0,"ev":206008.0,"ac":210212.0,"pct":0.3679,"fc":"2026-10-23","slip":7,"ohr":1,"pcr":0,"psc":0,"appr":8000.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Fraud analytics reports SPI 0.96 and CPI 0.98, with a forecast finish of 23 Oct 2026 (7 days from baseline)."},{"pid":"P07","date":"2026-06-26","life":"In progress","phase":"Build","pv":311182.0,"ev":301847.0,"ac":304896.0,"pct":0.539,"fc":"2026-10-20","slip":4,"ohr":1,"pcr":0,"psc":0,"appr":8000.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"The first fraud model runs in shadow mode with claims adjusters, and schedule and cost are within tolerance."},{"pid":"P08","date":"2026-02-27","life":"In progress","phase":"Planning","pv":45579.0,"ev":45579.0,"ac":45579.0,"pct":0.106,"fc":"2026-07-31","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Regulatory reporting automation reports SPI 1.00 and CPI 1.00, with a forecast finish of 31 Jul 2026 (0 days from baseline)."},{"pid":"P08","date":"2026-03-27","life":"In progress","phase":"Build","pv":119483.0,"ev":117093.0,"ac":118276.0,"pct":0.2723,"fc":"2026-07-31","slip":0,"ohr":2,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Regulatory reporting automation reports SPI 0.98 and CPI 0.99, with a forecast finish of 31 Jul 2026 (0 days from baseline)."},{"pid":"P08","date":"2026-04-24","life":"In progress","phase":"Build","pv":209987.0,"ev":201588.0,"ac":205702.0,"pct":0.4688,"fc":"2026-08-05","slip":5,"ohr":2,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Regulatory reporting automation reports SPI 0.96 and CPI 0.98, with a forecast finish of 5 Aug 2026 (5 days from baseline)."},{"pid":"P08","date":"2026-05-29","life":"In progress","phase":"Build","pv":322459.0,"ev":303111.0,"ac":312486.0,"pct":0.7049,"fc":"2026-08-10","slip":10,"ohr":2,"pcr":0,"psc":0,"appr":0.0,"rs":"Amber","rc":"Green","rsc":"Green","ro":"Amber","rrep":"Amber","comment":"Regulatory reporting automation reports SPI 0.94 and CPI 0.97, with a forecast finish of 10 Aug 2026 (10 days from baseline)."},{"pid":"P08","date":"2026-06-26","life":"In progress","phase":"Test","pv":392705.0,"ev":361289.0,"ac":376343.0,"pct":0.8402,"fc":"2026-08-14","slip":14,"ohr":2,"pcr":0,"psc":0,"appr":0.0,"rs":"Amber","rc":"Green","rsc":"Green","ro":"Amber","rrep":"Amber","comment":"Source ledger data issues delayed the regulatory reporting parallel run, so the forecast finish moved 14 days to 14 Aug 2026."},{"pid":"P09","date":"2026-02-27","life":"Not started","phase":"Not started","pv":0.0,"ev":0.0,"ac":0.0,"pct":0.0,"fc":"2026-09-25","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Not started","rc":"Not started","rsc":"Not started","ro":"Not started","rrep":"Not started","comment":"Billing payment options has not started; its baseline start is 6 Apr 2026."},{"pid":"P09","date":"2026-03-27","life":"Not started","phase":"Not started","pv":0.0,"ev":0.0,"ac":0.0,"pct":0.0,"fc":"2026-09-25","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Not started","rc":"Not started","rsc":"Not started","ro":"Not started","rrep":"Not started","comment":"Billing payment options has not started; its baseline start is 6 Apr 2026."},{"pid":"P09","date":"2026-04-24","life":"In progress","phase":"Initiation","pv":11614.0,"ev":11614.0,"ac":11614.0,"pct":0.0306,"fc":"2026-09-25","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Billing payment options reports SPI 1.00 and CPI 1.00, with a forecast finish of 25 Sep 2026 (0 days from baseline)."},{"pid":"P09","date":"2026-05-29","life":"In progress","phase":"Build","pv":86007.0,"ev":86867.0,"ac":86007.0,"pct":0.2286,"fc":"2026-09-25","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Billing payment options reports SPI 1.01 and CPI 1.01, with a forecast finish of 25 Sep 2026 (0 days from baseline)."},{"pid":"P09","date":"2026-06-26","life":"In progress","phase":"Build","pv":173449.0,"ev":173449.0,"ac":171732.0,"pct":0.4564,"fc":"2026-09-25","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Card and bank-transfer payment options passed the first sprint review, and billing schedule and cost are on plan."},{"pid":"P10","date":"2026-02-27","life":"Not started","phase":"Not started","pv":0.0,"ev":0.0,"ac":0.0,"pct":0.0,"fc":"2027-05-28","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Not started","rc":"Not started","rsc":"Not started","ro":"Not started","rrep":"Not started","comment":"Underwriting rules engine has not started; its baseline start is 6 Jul 2026."},{"pid":"P10","date":"2026-03-27","life":"Not started","phase":"Not started","pv":0.0,"ev":0.0,"ac":0.0,"pct":0.0,"fc":"2027-05-28","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Not started","rc":"Not started","rsc":"Not started","ro":"Not started","rrep":"Not started","comment":"Underwriting rules engine has not started; its baseline start is 6 Jul 2026."},{"pid":"P10","date":"2026-04-24","life":"Not started","phase":"Not started","pv":0.0,"ev":0.0,"ac":0.0,"pct":0.0,"fc":"2027-05-28","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Not started","rc":"Not started","rsc":"Not started","ro":"Not started","rrep":"Not started","comment":"Underwriting rules engine has not started; its baseline start is 6 Jul 2026."},{"pid":"P10","date":"2026-05-29","life":"Not started","phase":"Not started","pv":0.0,"ev":0.0,"ac":0.0,"pct":0.0,"fc":"2027-05-28","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Not started","rc":"Not started","rsc":"Not started","ro":"Not started","rrep":"Not started","comment":"Underwriting rules engine has not started; its baseline start is 6 Jul 2026."},{"pid":"P10","date":"2026-06-26","life":"Not started","phase":"Not started","pv":0.0,"ev":0.0,"ac":0.0,"pct":0.0,"fc":"2027-05-28","slip":0,"ohr":1,"pcr":0,"psc":0,"appr":0.0,"rs":"Not started","rc":"Not started","rsc":"Not started","ro":"Not started","rrep":"Not started","comment":"The underwriting rules engine is approved to start on 6 Jul 2026, and the vendor contract is in final review."},{"pid":"P11","date":"2026-02-27","life":"In progress","phase":"Initiation","pv":23915.0,"ev":23915.0,"ac":23915.0,"pct":0.046,"fc":"2026-08-14","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"HR system upgrade reports SPI 1.00 and CPI 1.00, with a forecast finish of 14 Aug 2026 (0 days from baseline)."},{"pid":"P11","date":"2026-03-27","life":"In progress","phase":"Build","pv":96105.0,"ev":95144.0,"ac":96105.0,"pct":0.183,"fc":"2026-08-14","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"HR system upgrade reports SPI 0.99 and CPI 0.99, with a forecast finish of 14 Aug 2026 (0 days from baseline)."},{"pid":"P11","date":"2026-04-24","life":"In progress","phase":"Build","pv":197896.0,"ev":193938.0,"ac":197896.0,"pct":0.373,"fc":"2026-08-14","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"HR system upgrade reports SPI 0.98 and CPI 0.98, with a forecast finish of 14 Aug 2026 (0 days from baseline)."},{"pid":"P11","date":"2026-05-29","life":"In progress","phase":"Build","pv":337736.0,"ev":327604.0,"ac":334290.0,"pct":0.63,"fc":"2026-08-19","slip":5,"ohr":1,"pcr":1,"psc":1,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Amber","ro":"Amber","rrep":"Green","comment":"HR system upgrade reports SPI 0.97 and CPI 0.98, with a forecast finish of 19 Aug 2026 (5 days from baseline)."},{"pid":"P11","date":"2026-06-26","life":"In progress","phase":"Test","pv":436465.0,"ev":419006.0,"ac":431965.0,"pct":0.8058,"fc":"2026-08-21","slip":7,"ohr":1,"pcr":1,"psc":1,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Amber","ro":"Amber","rrep":"Green","comment":"The HR Project Manager reported green, but a payroll integration change request is waiting for a decision, so the rule-based scope status is amber."},{"pid":"P12","date":"2026-02-27","life":"In progress","phase":"Build","pv":172467.0,"ev":169018.0,"ac":169018.0,"pct":0.1899,"fc":"2026-10-09","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Network refresh reports SPI 0.98 and CPI 1.00, with a forecast finish of 9 Oct 2026 (0 days from baseline)."},{"pid":"P12","date":"2026-03-27","life":"In progress","phase":"Build","pv":277597.0,"ev":269269.0,"ac":266603.0,"pct":0.3025,"fc":"2026-10-09","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Network refresh reports SPI 0.97 and CPI 1.01, with a forecast finish of 9 Oct 2026 (0 days from baseline)."},{"pid":"P12","date":"2026-04-24","life":"In progress","phase":"Build","pv":393755.0,"ev":389817.0,"ac":389817.0,"pct":0.438,"fc":"2026-10-09","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Network refresh reports SPI 0.99 and CPI 1.00, with a forecast finish of 9 Oct 2026 (0 days from baseline)."},{"pid":"P12","date":"2026-05-29","life":"In progress","phase":"Build","pv":542700.0,"ev":542700.0,"ac":542700.0,"pct":0.6098,"fc":"2026-10-09","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Network refresh reports SPI 1.00 and CPI 1.00, with a forecast finish of 9 Oct 2026 (0 days from baseline)."},{"pid":"P12","date":"2026-06-26","life":"In progress","phase":"Build","pv":655447.0,"ev":648893.0,"ac":648893.0,"pct":0.7291,"fc":"2026-10-09","slip":0,"ohr":0,"pcr":0,"psc":0,"appr":0.0,"rs":"Green","rc":"Green","rsc":"Green","ro":"Green","rrep":"Green","comment":"Core network switches at headquarters were replaced in June, and branch cutovers start in July."}],"weekly":{"P01":[["2026-02-06",6880.0,6880.0,7018.0],["2026-02-13",15304.0,15304.0,15610.0],["2026-02-20",25874.0,25874.0,26292.0],["2026-02-27",47064.0,47064.0,47806.0],["2026-03-06",138546.0,138546.0,139578.0],["2026-03-13",148990.0,148990.0,150231.0],["2026-03-20",202850.0,199741.0,204733.0],["2026-03-27",256710.0,250493.0,259382.0],["2026-04-03",293670.0,284733.0,296793.0],["2026-04-10",346610.0,334953.0,350936.0],["2026-04-17",394190.0,382533.0,399464.0],["2026-04-24",441770.0,430113.0,447992.0],["2026-05-01",486630.0,472555.0,493745.0],["2026-05-08",531490.0,514997.0,539499.0],["2026-05-15",576350.0,552354.0,585253.0],["2026-05-22",610530.0,572772.0,613761.0],["2026-05-29",637874.0,591885.0,636568.0],["2026-06-05",672054.0,615777.0,665077.0],["2026-06-12",706234.0,647379.0,697928.0],["2026-06-19",733578.0,672660.0,724209.0],["2026-06-26",765550.0,698458.0,757061.0],["2026-07-03",859062.0,null,null],["2026-07-10",892782.0,null,null],["2026-07-17",926502.0,null,null],["2026-07-24",960102.0,null,null],["2026-07-31",985662.0,null,null],["2026-08-07",1008342.0,null,null],["2026-08-14",1024026.0,null,null],["2026-08-21",1031166.0,null,null],["2026-08-28",1038306.0,null,null],["2026-09-04",1046450.0,null,null],["2026-09-11",1056178.0,null,null],["2026-09-18",1058930.0,null,null]],"P02":[["2025-10-10",609.0,610.0,609.0],["2025-10-17",4558.0,4533.0,4547.0],["2025-10-24",12073.0,11980.0,12034.0],["2025-10-31",23034.0,22838.0,22955.0],["2025-11-07",37321.0,37153.0,37278.0],["2025-11-14",54814.0,54196.0,54578.0],["2025-11-21",75393.0,74627.0,75129.0],["2025-11-28",98938.0,97547.0,98420.0],["2025-12-05",125329.0,124022.0,124934.0],["2025-12-12",154446.0,152682.0,153919.0],["2025-12-19",186168.0,183619.0,185364.0],["2025-12-26",220377.0,215925.0,218750.0],["2026-01-02",256952.0,253012.0,255754.0],["2026-01-09",295772.0,290226.0,293952.0],["2026-01-16",336719.0,329161.0,334094.0],["2026-01-23",379671.0,369935.0,376182.0],["2026-01-30",424509.0,414532.0,421178.0],["2026-02-06",471113.0,459158.0,467079.0],["2026-02-13",519363.0,507071.0,515498.0],["2026-02-20",569139.0,552071.0,563195.0],["2026-02-27",620320.0,601710.0,613990.0],["2026-03-06",672788.0,651514.0,668775.0],["2026-03-13",726421.0,698843.0,723427.0],["2026-03-20",781100.0,743314.0,777678.0],["2026-03-27",836705.0,794870.0,836705.0],["2026-04-03",893116.0,843775.0,894183.0],["2026-04-10",950212.0,884998.0,948363.0],["2026-04-17",1007874.0,935565.0,1008284.0],["2026-04-24",1065982.0,980703.0,1065982.0],["2026-05-01",1124416.0,1026916.0,1123978.0],["2026-05-08",1183055.0,1072765.0,1182257.0],["2026-05-15",1241780.0,1122004.0,1242843.0],["2026-05-22",1300471.0,1164130.0,1299862.0],["2026-05-29",1359008.0,1209517.0,1359008.0],["2026-06-05",1417270.0,1248989.0,1412273.0],["2026-06-12",1475138.0,1292274.0,1467629.0],["2026-06-19",1532491.0,1329853.0,1519595.0],["2026-06-26",1589211.0,1366721.0,1570944.0],["2026-07-03",1645176.0,null,null],["2026-07-10",1700266.0,null,null],["2026-07-17",1754362.0,null,null],["2026-07-24",1807344.0,null,null],["2026-07-31",1859091.0,null,null],["2026-08-07",1909484.0,null,null],["2026-08-14",1958403.0,null,null],["2026-08-21",2005727.0,null,null],["2026-08-28",2051337.0,null,null],["2026-09-04",2095112.0,null,null],["2026-09-11",2136933.0,null,null],["2026-09-18",2176679.0,null,null],["2026-09-25",2214231.0,null,null],["2026-10-02",2249468.0,null,null],["2026-10-09",2282271.0,null,null],["2026-10-16",2312519.0,null,null],["2026-10-23",2340093.0,null,null],["2026-10-30",2364873.0,null,null],["2026-11-06",2386737.0,null,null],["2026-11-13",2405568.0,null,null],["2026-11-20",2421243.0,null,null],["2026-11-27",2433644.0,null,null],["2026-12-04",2442651.0,null,null],["2026-12-11",2448143.0,null,null],["2026-12-18",2450000.0,null,null],["2026-12-25",2450000.0,null,null],["2027-01-01",2450000.0,null,null],["2027-01-08",2450000.0,null,null],["2027-01-15",2450000.0,null,null],["2027-01-22",2450000.0,null,null],["2027-01-29",2450000.0,null,null]],"P03":[["2026-01-16",584.0,584.0,584.0],["2026-01-23",4325.0,4321.0,4313.0],["2026-01-30",11337.0,11354.0,11301.0],["2026-02-06",21397.0,21409.0,21287.0],["2026-02-13",34282.0,34203.0,34006.0],["2026-02-20",49771.0,49901.0,49417.0],["2026-02-27",67641.0,67641.0,66971.0],["2026-03-06",87671.0,87767.0,86530.0],["2026-03-13",109637.0,108980.0,107422.0],["2026-03-20",133318.0,132456.0,130112.0],["2026-03-27",158491.0,156906.0,153829.0],["2026-04-03",184934.0,182807.0,179575.0],["2026-04-10",212424.0,209312.0,206183.0],["2026-04-17",240741.0,235625.0,233148.0],["2026-04-24",269660.0,264267.0,261650.0],["2026-05-01",298961.0,292119.0,288782.0],["2026-05-08",328420.0,321844.0,316779.0],["2026-05-15",357816.0,348152.0,342839.0],["2026-05-22",386926.0,375912.0,369350.0],["2026-05-29",415528.0,403062.0,395159.0],["2026-06-05",443400.0,431489.0,422897.0],["2026-06-12",470319.0,460220.0,450417.0],["2026-06-19",496064.0,484986.0,475437.0],["2026-06-26",520411.0,510003.0,500003.0],["2026-07-03",543139.0,null,null],["2026-07-10",564026.0,null,null],["2026-07-17",582849.0,null,null],["2026-07-24",599386.0,null,null],["2026-07-31",613414.0,null,null],["2026-08-07",624712.0,null,null],["2026-08-14",633057.0,null,null],["2026-08-21",638227.0,null,null],["2026-08-28",640000.0,null,null],["2026-09-04",640000.0,null,null]],"P04":[["2025-11-07",431.0,431.0,431.0],["2025-11-14",3221.0,3208.0,3222.0],["2025-11-21",8516.0,8537.0,8560.0],["2025-11-28",16221.0,16177.0,16287.0],["2025-12-05",26237.0,26072.0,26337.0],["2025-12-12",38467.0,38224.0,38671.0],["2025-12-19",52813.0,52792.0,53331.0],["2025-12-26",69178.0,68955.0,69865.0],["2026-01-02",87465.0,87317.0,88537.0],["2026-01-09",107576.0,107327.0,109028.0],["2026-01-16",129413.0,128825.0,131216.0],["2026-01-23",152879.0,151636.0,154971.0],["2026-01-30",177877.0,176902.0,180827.0],["2026-02-06",204310.0,203252.0,208050.0],["2026-02-13",232079.0,230194.0,236349.0],["2026-02-20",261087.0,258894.0,266267.0],["2026-02-27",291237.0,288325.0,297242.0],["2026-03-06",322431.0,319442.0,330475.0],["2026-03-13",354572.0,348268.0,363305.0],["2026-03-20",387562.0,380060.0,398356.0],["2026-03-27",421305.0,412879.0,434609.0],["2026-04-03",455701.0,443968.0,469372.0],["2026-04-10",490655.0,477283.0,505664.0],["2026-04-17",526068.0,510123.0,542052.0],["2026-04-24",561843.0,544988.0,579774.0],["2026-05-01",597883.0,579400.0,617340.0],["2026-05-08",634090.0,614561.0,655461.0],["2026-05-15",670366.0,644100.0,690791.0],["2026-05-22",706615.0,682487.0,730771.0],["2026-05-29",742738.0,713028.0,766697.0],["2026-06-05",778638.0,745766.0,805023.0],["2026-06-12",814219.0,783971.0,846232.0],["2026-06-19",849381.0,812393.0,882339.0],["2026-06-26",884028.0,848667.0,922464.0],["2026-07-03",918063.0,null,null],["2026-07-10",951388.0,null,null],["2026-07-17",983905.0,null,null],["2026-07-24",1015517.0,null,null],["2026-07-31",1046126.0,null,null],["2026-08-07",1075635.0,null,null],["2026-08-14",1103947.0,null,null],["2026-08-21",1130964.0,null,null],["2026-08-28",1156589.0,null,null],["2026-09-04",1180724.0,null,null],["2026-09-11",1203271.0,null,null],["2026-09-18",1224134.0,null,null],["2026-09-25",1243214.0,null,null],["2026-10-02",1260415.0,null,null],["2026-10-09",1275638.0,null,null],["2026-10-16",1288787.0,null,null],["2026-10-23",1299764.0,null,null],["2026-10-30",1308471.0,null,null],["2026-11-06",1314811.0,null,null],["2026-11-13",1318687.0,null,null],["2026-11-20",1320000.0,null,null],["2026-11-27",1320000.0,null,null]],"P05":[["2026-01-09",828.0,827.0,826.0],["2026-01-16",5984.0,5968.0,5951.0],["2026-01-23",15289.0,15317.0,15200.0],["2026-01-30",28074.0,28121.0,27835.0],["2026-02-06",43671.0,43716.0,43173.0],["2026-02-13",61414.0,61193.0,60413.0],["2026-02-20",80635.0,80836.0,79360.0],["2026-02-27",100666.0,100666.0,98692.0],["2026-03-06",120841.0,119792.0,117367.0],["2026-03-13",140490.0,138713.0,135505.0],["2026-03-20",158948.0,156400.0,152290.0],["2026-03-27",175547.0,172036.0,167025.0],["2026-04-03",189619.0,185135.0,179843.0],["2026-04-10",200497.0,195441.0,189769.0],["2026-04-17",207513.0,202245.0,196153.0],["2026-04-24",210000.0,203700.0,197767.0],["2026-05-01",210000.0,210000.0,203500.0]],"P06":[["2026-03-06",632.0,632.0,633.0],["2026-03-13",4688.0,4695.0,4712.0],["2026-03-20",12304.0,12261.0,12372.0],["2026-03-27",23253.0,23253.0,23488.0],["2026-04-03",37308.0,37386.0,37867.0],["2026-04-10",54244.0,54423.0,55299.0],["2026-04-17",73833.0,74113.0,75576.0],["2026-04-24",95850.0,96808.0,98784.0],["2026-05-01",120067.0,121746.0,124232.0],["2026-05-08",146258.0,147227.0,151109.0],["2026-05-15",174197.0,175770.0,180552.0],["2026-05-22",203656.0,205399.0,211472.0],["2026-05-29",234410.0,236754.0,244076.0],["2026-06-05",266232.0,268818.0,277173.0],["2026-06-12",298895.0,300838.0,310703.0],["2026-06-19",332174.0,335271.0,345761.0],["2026-06-26",365840.0,369498.0,380926.0],["2026-07-03",399669.0,null,null],["2026-07-10",433432.0,null,null],["2026-07-17",466905.0,null,null],["2026-07-24",499859.0,null,null],["2026-07-31",532069.0,null,null],["2026-08-07",563309.0,null,null],["2026-08-14",593351.0,null,null],["2026-08-21",621969.0,null,null],["2026-08-28",648937.0,null,null],["2026-09-04",674028.0,null,null],["2026-09-11",697015.0,null,null],["2026-09-18",717672.0,null,null],["2026-09-25",735773.0,null,null],["2026-10-02",751091.0,null,null],["2026-10-09",763399.0,null,null],["2026-10-16",772471.0,null,null],["2026-10-23",778080.0,null,null],["2026-10-30",780000.0,null,null]],"P07":[["2026-02-20",454.0,456.0,455.0],["2026-02-27",3366.0,3366.0,3366.0],["2026-03-06",8834.0,8795.0,8792.0],["2026-03-13",16694.0,16503.0,16515.0],["2026-03-20",26786.0,26381.0,26383.0],["2026-03-27",38945.0,38166.0,38166.0],["2026-04-03",53009.0,51967.0,52023.0],["2026-04-10",68815.0,66882.0,67323.0],["2026-04-17",86202.0,83814.0,84456.0],["2026-04-24",105006.0,101856.0,102885.0],["2026-05-01",125064.0,121097.0,122551.0],["2026-05-08",146215.0,140827.0,143033.0],["2026-05-15",168295.0,161949.0,164725.0],["2026-05-22",191141.0,183756.0,187185.0],["2026-05-29",214592.0,206008.0,210212.0],["2026-06-05",238484.0,230069.0,233903.0],["2026-06-12",262655.0,252725.0,256939.0],["2026-06-19",286942.0,278029.0,281344.0],["2026-06-26",311182.0,301847.0,304896.0],["2026-07-03",335213.0,null,null],["2026-07-10",358873.0,null,null],["2026-07-17",381999.0,null,null],["2026-07-24",404427.0,null,null],["2026-07-31",425995.0,null,null],["2026-08-07",446542.0,null,null],["2026-08-14",465903.0,null,null],["2026-08-21",483917.0,null,null],["2026-08-28",500421.0,null,null],["2026-09-04",515252.0,null,null],["2026-09-11",528247.0,null,null],["2026-09-18",539245.0,null,null],["2026-09-25",548081.0,null,null],["2026-10-02",554594.0,null,null],["2026-10-09",558621.0,null,null],["2026-10-16",560000.0,null,null],["2026-10-23",560000.0,null,null]],"P08":[["2026-01-23",546.0,545.0,546.0],["2026-01-30",4031.0,4036.0,4033.0],["2026-02-06",10523.0,10533.0,10528.0],["2026-02-13",19776.0,19812.0,19794.0],["2026-02-20",31543.0,31618.0,31581.0],["2026-02-27",45579.0,45579.0,45579.0],["2026-03-06",61637.0,61197.0,61416.0],["2026-03-13",79471.0,78932.0,79201.0],["2026-03-20",98835.0,97634.0,98231.0],["2026-03-27",119483.0,117093.0,118276.0],["2026-04-03",141168.0,137983.0,139557.0],["2026-04-10",163645.0,158716.0,161143.0],["2026-04-17",186667.0,180332.0,183445.0],["2026-04-24",209987.0,201588.0,205702.0],["2026-05-01",233361.0,223786.0,228473.0],["2026-05-08",256541.0,244988.0,250632.0],["2026-05-15",279281.0,265062.0,271986.0],["2026-05-22",301336.0,284863.0,292868.0],["2026-05-29",322459.0,303111.0,312486.0],["2026-06-05",342403.0,320882.0,331293.0],["2026-06-12",360923.0,336516.0,348292.0],["2026-06-19",377772.0,348089.0,362324.0],["2026-06-26",392705.0,361289.0,376343.0],["2026-07-03",405475.0,null,null],["2026-07-10",415835.0,null,null],["2026-07-17",423540.0,null,null],["2026-07-24",428344.0,null,null],["2026-07-31",430000.0,null,null],["2026-08-07",430000.0,null,null],["2026-08-14",430000.0,null,null]],"P09":[["2026-04-10",607.0,606.0,606.0],["2026-04-17",4464.0,4449.0,4456.0],["2026-04-24",11614.0,11614.0,11614.0],["2026-05-01",21750.0,21877.0,21792.0],["2026-05-08",34565.0,34624.0,34526.0],["2026-05-15",49751.0,50096.0,49774.0],["2026-05-22",67001.0,67598.0,67031.0],["2026-05-29",86007.0,86867.0,86007.0],["2026-06-05",106462.0,107356.0,106246.0],["2026-06-12",128059.0,129152.0,127650.0],["2026-06-19",150491.0,151195.0,149537.0],["2026-06-26",173449.0,173449.0,171732.0],["2026-07-03",196627.0,null,null],["2026-07-10",219717.0,null,null],["2026-07-17",242411.0,null,null],["2026-07-24",264404.0,null,null],["2026-07-31",285386.0,null,null],["2026-08-07",305051.0,null,null],["2026-08-14",323091.0,null,null],["2026-08-21",339199.0,null,null],["2026-08-28",353068.0,null,null],["2026-09-04",364390.0,null,null],["2026-09-11",372857.0,null,null],["2026-09-18",378163.0,null,null],["2026-09-25",380000.0,null,null]],"P10":[["2026-07-10",515.0,null,null],["2026-07-17",3840.0,null,null],["2026-07-24",10131.0,null,null],["2026-07-31",19252.0,null,null],["2026-08-07",31066.0,null,null],["2026-08-14",45438.0,null,null],["2026-08-21",62229.0,null,null],["2026-08-28",81304.0,null,null],["2026-09-04",102526.0,null,null],["2026-09-11",125758.0,null,null],["2026-09-18",150864.0,null,null],["2026-09-25",177707.0,null,null],["2026-10-02",206151.0,null,null],["2026-10-09",236058.0,null,null],["2026-10-16",267292.0,null,null],["2026-10-23",299717.0,null,null],["2026-10-30",333196.0,null,null],["2026-11-06",367592.0,null,null],["2026-11-13",402769.0,null,null],["2026-11-20",438590.0,null,null],["2026-11-27",474919.0,null,null],["2026-12-04",511618.0,null,null],["2026-12-11",548551.0,null,null],["2026-12-18",585582.0,null,null],["2026-12-25",622574.0,null,null],["2027-01-01",659391.0,null,null],["2027-01-08",695895.0,null,null],["2027-01-15",731950.0,null,null],["2027-01-22",767420.0,null,null],["2027-01-29",802167.0,null,null],["2027-02-05",836056.0,null,null],["2027-02-12",868949.0,null,null],["2027-02-19",900711.0,null,null],["2027-02-26",931203.0,null,null],["2027-03-05",960291.0,null,null],["2027-03-12",987836.0,null,null],["2027-03-19",1013703.0,null,null],["2027-03-26",1037755.0,null,null],["2027-04-02",1059856.0,null,null],["2027-04-09",1079867.0,null,null],["2027-04-16",1097654.0,null,null],["2027-04-23",1113080.0,null,null],["2027-04-30",1126007.0,null,null],["2027-05-07",1136299.0,null,null],["2027-05-14",1143819.0,null,null],["2027-05-21",1148432.0,null,null],["2027-05-28",1150000.0,null,null]],"P11":[["2026-02-06",661.0,659.0,660.0],["2026-02-13",4875.0,4883.0,4879.0],["2026-02-20",12726.0,12742.0,12734.0],["2026-02-27",23915.0,23915.0,23915.0],["2026-03-06",38145.0,37946.0,38093.0],["2026-03-13",55119.0,54756.0,55075.0],["2026-03-20",74538.0,74050.0,74574.0],["2026-03-27",96105.0,95144.0,96105.0],["2026-04-03",119522.0,117914.0,119464.0],["2026-04-10",144491.0,142481.0,144571.0],["2026-04-17",170715.0,167638.0,170669.0],["2026-04-24",197896.0,193938.0,197896.0],["2026-05-01",225737.0,220245.0,225007.0],["2026-05-08",253938.0,248170.0,253069.0],["2026-05-15",282204.0,275871.0,280991.0],["2026-05-22",310236.0,301210.0,307529.0],["2026-05-29",337736.0,327604.0,334290.0],["2026-06-05",364406.0,352861.0,360832.0],["2026-06-12",389950.0,377123.0,386375.0],["2026-06-19",414069.0,397864.0,409459.0],["2026-06-26",436465.0,419006.0,431965.0],["2026-07-03",456841.0,null,null],["2026-07-10",474899.0,null,null],["2026-07-17",490342.0,null,null],["2026-07-24",502871.0,null,null],["2026-07-31",512188.0,null,null],["2026-08-07",517997.0,null,null],["2026-08-14",520000.0,null,null],["2026-08-21",520000.0,null,null]],"P12":[["2025-12-05",435.0,435.0,435.0],["2025-12-12",3241.0,3244.0,3239.0],["2025-12-19",8545.0,8529.0,8519.0],["2025-12-26",16227.0,16198.0,16167.0],["2026-01-02",26166.0,25954.0,25965.0],["2026-01-09",38242.0,37884.0,37893.0],["2026-01-16",52334.0,51765.0,51776.0],["2026-01-23",68321.0,67379.0,67438.0],["2026-01-30",86083.0,84596.0,84750.0],["2026-02-06",105499.0,103807.0,103849.0],["2026-02-13",126449.0,124781.0,124555.0],["2026-02-20",148812.0,146233.0,146154.0],["2026-02-27",172467.0,169018.0,169018.0],["2026-03-06",197293.0,193347.0,192625.0],["2026-03-13",223171.0,218196.0,216818.0],["2026-03-20",249979.0,243652.0,241576.0],["2026-03-27",277597.0,269269.0,266603.0],["2026-04-03",305904.0,299166.0,296502.0],["2026-04-10",334780.0,327435.0,326121.0],["2026-04-17",364104.0,357875.0,357358.0],["2026-04-24",393755.0,389817.0,389817.0],["2026-05-01",423613.0,418910.0,419561.0],["2026-05-08",453557.0,449740.0,450284.0],["2026-05-15",483467.0,482059.0,481797.0],["2026-05-22",513221.0,513324.0,512760.0],["2026-05-29",542700.0,542700.0,542700.0],["2026-06-05",571783.0,568509.0,569427.0],["2026-06-12",600349.0,597224.0,597285.0],["2026-06-19",628277.0,625445.0,624511.0],["2026-06-26",655447.0,648893.0,648893.0],["2026-07-03",681738.0,null,null],["2026-07-10",707030.0,null,null],["2026-07-17",731202.0,null,null],["2026-07-24",754133.0,null,null],["2026-07-31",775703.0,null,null],["2026-08-07",795791.0,null,null],["2026-08-14",814277.0,null,null],["2026-08-21",831039.0,null,null],["2026-08-28",845958.0,null,null],["2026-09-04",858913.0,null,null],["2026-09-11",869783.0,null,null],["2026-09-18",878447.0,null,null],["2026-09-25",884785.0,null,null],["2026-10-02",888676.0,null,null],["2026-10-09",890000.0,null,null]]},"risks":[{"key":"DCI-R-01","pid":"P01","rid":"R-01","type":"Threat","cat":"Scope","title":"Claims teams disagree on one intake flow","p":3,"i":3,"score":9,"ppct":50,"owner":"Product Owner","response":"Run two requirements workshops with a decision log; the sponsor breaks ties within 48 hours.","status":"Closed","raised":"2026-02-06","closed":"2026-03-13","cost":0.0},{"key":"DCI-R-02","pid":"P01","rid":"R-02","type":"Threat","cat":"Vendor","title":"Document-AI vendor selection overruns","p":2,"i":4,"score":8,"ppct":30,"owner":"Project Manager","response":"Fix the scoring rubric before the demos and hold all demos in one week.","status":"Closed","raised":"2026-02-06","closed":"2026-03-06","cost":0.0},{"key":"DCI-R-03","pid":"P01","rid":"R-03","type":"Threat","cat":"Dependency","title":"Legacy claims sandbox arrives late","p":3,"i":5,"score":15,"ppct":50,"owner":"Integration Lead","response":"Weekly dependency check-in with the legacy claims team; build against a mock API; escalate to the CIO if the date moves.","status":"Occurred (now issue I-01)","raised":"2026-02-13","closed":"2026-05-18","cost":18000.0},{"key":"DCI-R-04","pid":"P01","rid":"R-04","type":"Threat","cat":"Technical","title":"AI extraction accuracy stays below 92%","p":3,"i":4,"score":12,"ppct":50,"owner":"ML Engineer","response":"Add 400 labelled samples from low-scoring jurisdictions; run a second vendor tuning round; keep the human review queue as the fallback.","status":"Open","raised":"2026-02-20","closed":null,"cost":25000.0},{"key":"DCI-R-05","pid":"P01","rid":"R-05","type":"Threat","cat":"Resource","title":"Loss of a QA tester","p":2,"i":4,"score":8,"ppct":30,"owner":"Project Manager","response":"Cross-train two developers on the test suites; keep a contract-QA agency on standby.","status":"Occurred (now issue I-02)","raised":"2026-02-20","closed":"2026-05-13","cost":30000.0},{"key":"DCI-R-06","pid":"P01","rid":"R-06","type":"Threat","cat":"Security","title":"Penetration test finds critical vulnerabilities","p":3,"i":4,"score":12,"ppct":50,"owner":"Security Analyst","response":"Static and dependency scanning in the CI/CD pipeline from Sprint 1; security review of each epic.","status":"Open","raised":"2026-03-06","closed":null,"cost":15000.0},{"key":"DCI-R-07","pid":"P01","rid":"R-07","type":"Threat","cat":"Compliance","title":"Privacy requirements for AI processing not met","p":2,"i":5,"score":10,"ppct":30,"owner":"Security Analyst","response":"Privacy impact assessment in Planning; data-processing terms in the vendor contract; consent capture in the wizard.","status":"Open","raised":"2026-02-27","closed":null,"cost":10000.0},{"key":"DCI-R-08","pid":"P01","rid":"R-08","type":"Threat","cat":"Performance","title":"Storm-driven claim surge overloads the portal","p":2,"i":4,"score":8,"ppct":30,"owner":"Cloud Engineer","response":"Performance test at 3x normal peak; autoscaling rules; a static fallback page that points to the phone line.","status":"Open","raised":"2026-03-13","closed":null,"cost":8000.0},{"key":"DCI-R-09","pid":"P01","rid":"R-09","type":"Threat","cat":"Benefits","title":"Policyholders keep calling instead of using the portal","p":3,"i":3,"score":9,"ppct":50,"owner":"Product Owner","response":"Agent referral script, a phone-queue message pointing to the portal, and an email campaign at launch.","status":"Open","raised":"2026-02-13","closed":null,"cost":0.0},{"key":"DCI-R-10","pid":"P01","rid":"R-10","type":"Threat","cat":"Change","title":"Adjusters resist the new intake queue","p":3,"i":3,"score":9,"ppct":50,"owner":"Training and Change Lead","response":"Recruit four adjuster champions for UAT; role-based training; floor support during hypercare.","status":"Open","raised":"2026-03-13","closed":null,"cost":5000.0},{"key":"DCI-R-11","pid":"P01","rid":"R-11","type":"Threat","cat":"Data","title":"Status sync shows stale claim status","p":2,"i":3,"score":6,"ppct":30,"owner":"Integration Lead","response":"Show a 'last updated' time on the tracker; event-based updates scheduled for Release 2.","status":"Open","raised":"2026-04-10","closed":null,"cost":4000.0},{"key":"DCI-R-12","pid":"P01","rid":"R-12","type":"Threat","cat":"Schedule","title":"UAT testers unavailable in late summer","p":3,"i":2,"score":6,"ppct":50,"owner":"Business Analyst","response":"Book UAT testers by name in June, with backups approved by their managers.","status":"Open","raised":"2026-04-24","closed":null,"cost":3000.0},{"key":"DCI-R-13","pid":"P01","rid":"R-13","type":"Threat","cat":"Cost","title":"Cloud hosting costs exceed the estimate","p":2,"i":2,"score":4,"ppct":30,"owner":"Cloud Engineer","response":"Monthly cost review with budget alerts at 80% of the monthly estimate.","status":"Open","raised":"2026-03-27","closed":null,"cost":6000.0},{"key":"DCI-R-14","pid":"P01","rid":"R-14","type":"Threat","cat":"Integration","title":"Document repository API rate limits","p":2,"i":3,"score":6,"ppct":30,"owner":"Integration Lead","response":"Queue uploads with retry and back-off; agree a higher quota with the repository team.","status":"Open","raised":"2026-04-24","closed":null,"cost":3000.0},{"key":"DCI-R-15","pid":"P01","rid":"R-15","type":"Threat","cat":"Cutover","title":"Go-live weekend clashes with a named storm","p":2,"i":5,"score":10,"ppct":30,"owner":"Project Manager","response":"Go / no-go criteria include a weather check; a rollback plan; a reserve cutover weekend two weeks later.","status":"Open","raised":"2026-05-01","closed":null,"cost":0.0},{"key":"DCI-O-01","pid":"P01","rid":"O-01","type":"Opportunity","cat":"Opportunity","title":"Reuse the company's design-system components","p":4,"i":2,"score":8,"ppct":70,"owner":"UX Designer","response":"Adopt the design-system components from Sprint 1.","status":"Closed (realised)","raised":"2026-03-13","closed":"2026-03-27","cost":0.0},{"key":"PAC-R-01","pid":"P02","rid":"R-01","type":"Threat","cat":"Data","title":"Policy data conversion defects exceed the agreed threshold","p":4,"i":5,"score":20,"ppct":70,"owner":"Data Migration Lead","response":"Add a third test-migration cycle and automated reconciliation reports.","status":"Open","raised":"2025-10-20","closed":null,"cost":120000.0},{"key":"PAC-R-02","pid":"P02","rid":"R-02","type":"Threat","cat":"Vendor","title":"Cloud vendor's professional-services team changes mid-project","p":3,"i":4,"score":12,"ppct":50,"owner":"Vendor Manager","response":"Named key staff clause in the statement of work; weekly vendor review.","status":"Open","raised":"2025-11-10","closed":null,"cost":60000.0},{"key":"PAC-R-03","pid":"P02","rid":"R-03","type":"Threat","cat":"Technical","title":"Overnight batch rating jobs run past the batch window in the cloud","p":3,"i":4,"score":12,"ppct":50,"owner":"Solution Architect","response":"Performance-test batch jobs at full volume in the staging cloud.","status":"Open","raised":"2026-01-15","closed":null,"cost":45000.0},{"key":"PAC-R-04","pid":"P02","rid":"R-04","type":"Threat","cat":"Schedule","title":"Parallel run extends into the year-end change freeze","p":3,"i":5,"score":15,"ppct":50,"owner":"Senior Project Manager","response":"Re-plan the parallel run; ask the steering committee to approve the new date.","status":"Open","raised":"2026-04-17","closed":null,"cost":90000.0},{"key":"PAC-R-05","pid":"P02","rid":"R-05","type":"Threat","cat":"Compliance","title":"State regulators require notice of the policy system change","p":2,"i":3,"score":6,"ppct":30,"owner":"Compliance Officer","response":"File the notice with each state insurance department in Q1.","status":"Closed","raised":"2025-10-20","closed":"2026-03-20","cost":5000.0},{"key":"PAC-R-06","pid":"P02","rid":"R-06","type":"Threat","cat":"Resource","title":"Policy administration experts pulled into quarter-end work","p":3,"i":3,"score":9,"ppct":50,"owner":"Senior Project Manager","response":"Book expert time by quarter with their managers.","status":"Open","raised":"2026-02-06","closed":null,"cost":20000.0},{"key":"AGP-R-01","pid":"P03","rid":"R-01","type":"Threat","cat":"Adoption","title":"Agents keep using the old portal after launch","p":3,"i":3,"score":9,"ppct":50,"owner":"Product Owner","response":"Agency champions, release notes and a retirement date for the old portal.","status":"Open","raised":"2026-01-23","closed":null,"cost":10000.0},{"key":"AGP-R-02","pid":"P03","rid":"R-02","type":"Threat","cat":"Technical","title":"Single sign-on fails for some agency management systems","p":2,"i":4,"score":8,"ppct":30,"owner":"Solution Architect","response":"Test sign-on with the five largest agency systems in Sprint 4.","status":"Open","raised":"2026-02-13","closed":null,"cost":15000.0},{"key":"AGP-R-03","pid":"P03","rid":"R-03","type":"Threat","cat":"Dependency","title":"Producer licensing data feed changes format","p":2,"i":3,"score":6,"ppct":30,"owner":"Integration Lead","response":"Agree the feed contract with the licensing team.","status":"Closed","raised":"2026-01-23","closed":"2026-04-10","cost":6000.0},{"key":"DWM-R-01","pid":"P04","rid":"R-01","type":"Threat","cat":"Cost","title":"Cloud compute for historical data loads costs more than estimated","p":4,"i":3,"score":12,"ppct":70,"owner":"Data Platform Lead","response":"Negotiate reserved-capacity pricing; load history in off-peak windows.","status":"Open","raised":"2026-02-13","closed":null,"cost":80000.0},{"key":"DWM-R-02","pid":"P04","rid":"R-02","type":"Threat","cat":"Data","title":"Source-to-target reconciliation fails for claims history","p":3,"i":4,"score":12,"ppct":50,"owner":"Data Engineer Lead","response":"Automated row-count and amount checks for every load.","status":"Open","raised":"2025-12-05","closed":null,"cost":50000.0},{"key":"DWM-R-03","pid":"P04","rid":"R-03","type":"Threat","cat":"Resource","title":"Only one engineer knows the legacy ETL jobs","p":3,"i":3,"score":9,"ppct":50,"owner":"Senior Project Manager","response":"Pair a second engineer on every legacy job; document as you go.","status":"Open","raised":"2026-01-09","closed":null,"cost":25000.0},{"key":"DWM-R-04","pid":"P04","rid":"R-04","type":"Threat","cat":"Scope","title":"Finance asks for extra reports before cutover","p":3,"i":2,"score":6,"ppct":50,"owner":"Product Owner","response":"Route new report requests through change control.","status":"Open","raised":"2026-03-13","closed":null,"cost":15000.0},{"key":"DWM-R-05","pid":"P04","rid":"R-05","type":"Threat","cat":"Vendor","title":"Data platform license price rises at renewal","p":2,"i":3,"score":6,"ppct":30,"owner":"Vendor Manager","response":"Lock a three-year price in the renewal contract.","status":"Closed","raised":"2025-11-14","closed":"2026-03-31","cost":30000.0},{"key":"MFA-R-01","pid":"P05","rid":"R-01","type":"Threat","cat":"Adoption","title":"Staff without company smartphones cannot enroll","p":3,"i":3,"score":9,"ppct":50,"owner":"Project Manager","response":"Issue hardware tokens to staff without smartphones.","status":"Closed","raised":"2026-01-09","closed":"2026-03-13","cost":8000.0},{"key":"MFA-R-02","pid":"P05","rid":"R-02","type":"Threat","cat":"Technical","title":"Legacy applications do not support modern authentication","p":3,"i":4,"score":12,"ppct":50,"owner":"Identity Engineer","response":"Put legacy applications behind the access gateway.","status":"Closed","raised":"2026-01-09","closed":"2026-04-17","cost":20000.0},{"key":"MFA-R-03","pid":"P05","rid":"R-03","type":"Threat","cat":"Operations","title":"Help-desk call spike when MFA becomes mandatory","p":4,"i":2,"score":8,"ppct":70,"owner":"Service Desk Manager","response":"Phase enforcement by department; extra help-desk staff for two weeks.","status":"Closed","raised":"2026-02-06","closed":"2026-05-01","cost":6000.0},{"key":"CCT-R-01","pid":"P06","rid":"R-01","type":"Threat","cat":"Dependency","title":"Carrier number porting is delayed","p":3,"i":4,"score":12,"ppct":50,"owner":"Telephony Lead","response":"Submit porting orders eight weeks ahead; keep the old numbers live in parallel.","status":"Open","raised":"2026-03-06","closed":null,"cost":30000.0},{"key":"CCT-R-02","pid":"P06","rid":"R-02","type":"Threat","cat":"Compliance","title":"Call recording gap during cutover","p":2,"i":5,"score":10,"ppct":30,"owner":"Compliance Officer","response":"Run old and new recording in parallel for one week per site.","status":"Open","raised":"2026-03-20","closed":null,"cost":25000.0},{"key":"CCT-R-03","pid":"P06","rid":"R-03","type":"Threat","cat":"Resource","title":"Agent training clashes with storm-season staffing","p":3,"i":3,"score":9,"ppct":50,"owner":"Training and Change Lead","response":"Train in short sessions before 1 August.","status":"Open","raised":"2026-04-03","closed":null,"cost":10000.0},{"key":"CCT-R-04","pid":"P06","rid":"R-04","type":"Threat","cat":"Technical","title":"CRM screen-pop integration needs custom code","p":2,"i":3,"score":6,"ppct":30,"owner":"Integration Lead","response":"Hold a small contingency for custom work.","status":"Open","raised":"2026-04-17","closed":null,"cost":12000.0},{"key":"FRA-R-01","pid":"P07","rid":"R-01","type":"Threat","cat":"Technical","title":"Fraud model flags too many false positives for adjusters","p":3,"i":4,"score":12,"ppct":50,"owner":"Data Science Lead","response":"Shadow-mode run with adjusters; tune the threshold before go-live.","status":"Open","raised":"2026-03-06","closed":null,"cost":40000.0},{"key":"FRA-R-02","pid":"P07","rid":"R-02","type":"Threat","cat":"Data","title":"Historical fraud labels are incomplete","p":3,"i":3,"score":9,"ppct":50,"owner":"Data Science Lead","response":"Label a sample with special investigators.","status":"Open","raised":"2026-02-27","closed":null,"cost":15000.0},{"key":"FRA-R-03","pid":"P07","rid":"R-03","type":"Threat","cat":"Compliance","title":"Model fairness review delays deployment","p":2,"i":4,"score":8,"ppct":30,"owner":"Compliance Officer","response":"Book the fairness review in the plan; share features early.","status":"Open","raised":"2026-04-10","closed":null,"cost":10000.0},{"key":"FRA-R-04","pid":"P07","rid":"R-04","type":"Threat","cat":"Resource","title":"Data science contractor is not available on the start date","p":2,"i":3,"score":6,"ppct":30,"owner":"Delivery Manager (agile)","response":"Sign the contract before kickoff.","status":"Closed","raised":"2026-02-16","closed":"2026-04-03","cost":5000.0},{"key":"RRA-R-01","pid":"P08","rid":"R-01","type":"Threat","cat":"Compliance","title":"Regulators change the report template before the filing","p":3,"i":5,"score":15,"ppct":50,"owner":"Financial Reporting Lead","response":"Track bulletins weekly; build templates as configuration.","status":"Open","raised":"2026-02-06","closed":null,"cost":25000.0},{"key":"RRA-R-02","pid":"P08","rid":"R-02","type":"Threat","cat":"Data","title":"Source ledger data quality issues","p":4,"i":3,"score":12,"ppct":70,"owner":"Finance Data Lead","response":"Daily data-quality report; fix at source with ledger owners.","status":"Open","raised":"2026-03-20","closed":null,"cost":20000.0},{"key":"RRA-R-03","pid":"P08","rid":"R-03","type":"Threat","cat":"Resource","title":"Finance staff unavailable for the parallel run at quarter-end","p":3,"i":3,"score":9,"ppct":50,"owner":"Project Manager","response":"Agree parallel-run dates with the Corporate Controller.","status":"Open","raised":"2026-04-24","closed":null,"cost":8000.0},{"key":"RRA-R-04","pid":"P08","rid":"R-04","type":"Threat","cat":"Vendor","title":"Reporting tool license purchase is delayed","p":2,"i":3,"score":6,"ppct":30,"owner":"Procurement Lead","response":"Use the enterprise agreement instead of a new contract.","status":"Closed","raised":"2026-01-23","closed":"2026-03-06","cost":4000.0},{"key":"BPO-R-01","pid":"P09","rid":"R-01","type":"Threat","cat":"Vendor","title":"Payment provider certification takes longer than planned","p":3,"i":3,"score":9,"ppct":50,"owner":"Product Owner","response":"Start certification in Sprint 2; weekly calls with the provider.","status":"Open","raised":"2026-04-10","closed":null,"cost":10000.0},{"key":"BPO-R-02","pid":"P09","rid":"R-02","type":"Threat","cat":"Security","title":"PCI DSS scope grows with the new payment page","p":2,"i":4,"score":8,"ppct":30,"owner":"Security Analyst","response":"Use the provider's hosted payment page so card data never touches Halcyra.","status":"Open","raised":"2026-04-17","closed":null,"cost":20000.0},{"key":"BPO-R-03","pid":"P09","rid":"R-03","type":"Threat","cat":"Technical","title":"Billing batch window conflicts with real-time payments","p":2,"i":2,"score":4,"ppct":30,"owner":"Solution Architect","response":"Queue payments received during the batch window.","status":"Open","raised":"2026-05-08","closed":null,"cost":3000.0},{"key":"URE-R-01","pid":"P10","rid":"R-01","type":"Threat","cat":"Scope","title":"Underwriting rules are undocumented in the legacy system","p":4,"i":4,"score":16,"ppct":70,"owner":"Business Analyst Lead","response":"Mine the rules from the legacy code before design starts.","status":"Open","raised":"2026-05-15","closed":null,"cost":70000.0},{"key":"URE-R-02","pid":"P10","rid":"R-02","type":"Threat","cat":"Vendor","title":"Rules engine contract not signed before the July start","p":3,"i":3,"score":9,"ppct":50,"owner":"Vendor Manager","response":"Escalate open contract terms to the sponsor.","status":"Open","raised":"2026-06-05","closed":null,"cost":15000.0},{"key":"URE-R-03","pid":"P10","rid":"R-03","type":"Threat","cat":"Resource","title":"Underwriters unavailable to validate rules","p":3,"i":3,"score":9,"ppct":50,"owner":"Senior Project Manager","response":"Book underwriter time by name with the Chief Underwriting Officer.","status":"Open","raised":"2026-06-05","closed":null,"cost":12000.0},{"key":"HRS-R-01","pid":"P11","rid":"R-01","type":"Threat","cat":"Scope","title":"Payroll integration is added to the upgrade's scope","p":3,"i":4,"score":12,"ppct":50,"owner":"Project Manager","response":"Decide change request HRS-CR-03 at the June change control board.","status":"Open","raised":"2026-05-08","closed":null,"cost":35000.0},{"key":"HRS-R-02","pid":"P11","rid":"R-02","type":"Threat","cat":"Vendor","title":"SaaS vendor moves its release date","p":2,"i":3,"score":6,"ppct":30,"owner":"Vendor Manager","response":"Track the vendor roadmap monthly.","status":"Open","raised":"2026-02-13","closed":null,"cost":8000.0},{"key":"HRS-R-03","pid":"P11","rid":"R-03","type":"Threat","cat":"Data","title":"Employee data cleansing takes longer than planned","p":3,"i":2,"score":6,"ppct":50,"owner":"HR Data Lead","response":"Start cleansing in parallel with configuration.","status":"Open","raised":"2026-03-06","closed":null,"cost":6000.0},{"key":"HRS-R-04","pid":"P11","rid":"R-04","type":"Threat","cat":"Schedule","title":"Benefits enrollment window overlaps go-live","p":2,"i":4,"score":8,"ppct":30,"owner":"Project Manager","response":"Freeze the go-live date outside the enrollment window.","status":"Open","raised":"2026-03-20","closed":null,"cost":10000.0},{"key":"NET-R-01","pid":"P12","rid":"R-01","type":"Threat","cat":"Vendor","title":"Switch hardware lead times stretch","p":3,"i":3,"score":9,"ppct":50,"owner":"Infrastructure Project Manager","response":"Order all switches in December.","status":"Closed","raised":"2025-12-05","closed":"2026-04-10","cost":15000.0},{"key":"NET-R-02","pid":"P12","rid":"R-02","type":"Threat","cat":"Operations","title":"Branch office outages during cutover","p":2,"i":4,"score":8,"ppct":30,"owner":"Network Lead","response":"Cut over branches after hours with a tested rollback.","status":"Open","raised":"2026-01-16","closed":null,"cost":12000.0},{"key":"NET-R-03","pid":"P12","rid":"R-03","type":"Threat","cat":"Technical","title":"Firewall rule migration misses legacy rules","p":2,"i":3,"score":6,"ppct":30,"owner":"Security Analyst","response":"Compare rule bases with a tool before each cutover.","status":"Open","raised":"2026-02-20","closed":null,"cost":8000.0}],"teams":[{"id":"T01","name":"Project management","base":7.0},{"id":"T02","name":"Business analysis","base":8.0},{"id":"T03","name":"Digital development","base":17.0},{"id":"T04","name":"QA and testing","base":9.0},{"id":"T05","name":"Data and AI","base":13.0},{"id":"T06","name":"Enterprise integration","base":7.0},{"id":"T07","name":"Cloud and infrastructure","base":10.0},{"id":"T08","name":"Information security","base":3.5},{"id":"T09","name":"Training and change","base":3.0}],"capacity":[{"tid":"T01","month":"2026-02-01","cap":7.0,"dem":6.02,"note":""},{"tid":"T01","month":"2026-03-01","cap":7.0,"dem":6.5,"note":""},{"tid":"T01","month":"2026-04-01","cap":7.0,"dem":6.44,"note":""},{"tid":"T01","month":"2026-05-01","cap":7.0,"dem":6.1,"note":""},{"tid":"T01","month":"2026-06-01","cap":7.0,"dem":6.1,"note":""},{"tid":"T01","month":"2026-07-01","cap":7.0,"dem":6.83,"note":""},{"tid":"T01","month":"2026-08-01","cap":7.0,"dem":6.22,"note":""},{"tid":"T01","month":"2026-09-01","cap":7.0,"dem":5.33,"note":""},{"tid":"T01","month":"2026-10-01","cap":7.0,"dem":3.93,"note":""},{"tid":"T01","month":"2026-11-01","cap":7.0,"dem":2.75,"note":""},{"tid":"T01","month":"2026-12-01","cap":7.0,"dem":1.61,"note":""},{"tid":"T02","month":"2026-02-01","cap":8.0,"dem":6.58,"note":""},{"tid":"T02","month":"2026-03-01","cap":8.0,"dem":7.56,"note":""},{"tid":"T02","month":"2026-04-01","cap":8.0,"dem":6.87,"note":""},{"tid":"T02","month":"2026-05-01","cap":8.0,"dem":5.69,"note":""},{"tid":"T02","month":"2026-06-01","cap":8.0,"dem":4.05,"note":""},{"tid":"T02","month":"2026-07-01","cap":8.0,"dem":3.78,"note":""},{"tid":"T02","month":"2026-08-01","cap":8.0,"dem":3.73,"note":""},{"tid":"T02","month":"2026-09-01","cap":8.0,"dem":3.3,"note":""},{"tid":"T02","month":"2026-10-01","cap":8.0,"dem":2.62,"note":""},{"tid":"T02","month":"2026-11-01","cap":8.0,"dem":2.1,"note":""},{"tid":"T02","month":"2026-12-01","cap":8.0,"dem":1.49,"note":""},{"tid":"T03","month":"2026-02-01","cap":17.0,"dem":4.91,"note":""},{"tid":"T03","month":"2026-03-01","cap":17.0,"dem":9.46,"note":""},{"tid":"T03","month":"2026-04-01","cap":17.0,"dem":13.6,"note":""},{"tid":"T03","month":"2026-05-01","cap":17.0,"dem":14.89,"note":""},{"tid":"T03","month":"2026-06-01","cap":17.0,"dem":14.79,"note":""},{"tid":"T03","month":"2026-07-01","cap":17.0,"dem":11.42,"note":""},{"tid":"T03","month":"2026-08-01","cap":17.0,"dem":7.94,"note":""},{"tid":"T03","month":"2026-09-01","cap":17.0,"dem":5.09,"note":""},{"tid":"T03","month":"2026-10-01","cap":17.0,"dem":3.91,"note":""},{"tid":"T03","month":"2026-11-01","cap":17.0,"dem":3.68,"note":""},{"tid":"T03","month":"2026-12-01","cap":17.0,"dem":3.3,"note":""},{"tid":"T04","month":"2026-02-01","cap":9.0,"dem":1.78,"note":""},{"tid":"T04","month":"2026-03-01","cap":9.0,"dem":4.05,"note":""},{"tid":"T04","month":"2026-04-01","cap":9.0,"dem":6.22,"note":""},{"tid":"T04","month":"2026-05-01","cap":8.45,"dem":7.76,"note":"One DCI QA tester resigned on 13 May 2026 (issue I-02)."},{"tid":"T04","month":"2026-06-01","cap":8.0,"dem":9.44,"note":"Capacity is 1.0 FTE lower after the 13 May resignation; CR-004 is pending."},{"tid":"T04","month":"2026-07-01","cap":8.0,"dem":9.81,"note":"Capacity is 1.0 FTE lower after the 13 May resignation; CR-004 is pending."},{"tid":"T04","month":"2026-08-01","cap":8.0,"dem":7.2,"note":"Capacity is 1.0 FTE lower after the 13 May resignation; CR-004 is pending."},{"tid":"T04","month":"2026-09-01","cap":8.0,"dem":5.2,"note":"Capacity is 1.0 FTE lower after the 13 May resignation; CR-004 is pending."},{"tid":"T04","month":"2026-10-01","cap":8.0,"dem":3.36,"note":"Capacity is 1.0 FTE lower after the 13 May resignation; CR-004 is pending."},{"tid":"T04","month":"2026-11-01","cap":8.0,"dem":2.25,"note":"Capacity is 1.0 FTE lower after the 13 May resignation; CR-004 is pending."},{"tid":"T04","month":"2026-12-01","cap":8.0,"dem":1.73,"note":"Capacity is 1.0 FTE lower after the 13 May resignation; CR-004 is pending."},{"tid":"T05","month":"2026-02-01","cap":13.0,"dem":6.14,"note":""},{"tid":"T05","month":"2026-03-01","cap":13.0,"dem":8.76,"note":""},{"tid":"T05","month":"2026-04-01","cap":13.0,"dem":11.06,"note":""},{"tid":"T05","month":"2026-05-01","cap":13.0,"dem":11.96,"note":""},{"tid":"T05","month":"2026-06-01","cap":13.0,"dem":11.75,"note":""},{"tid":"T05","month":"2026-07-01","cap":13.0,"dem":8.9,"note":""},{"tid":"T05","month":"2026-08-01","cap":13.0,"dem":7.03,"note":""},{"tid":"T05","month":"2026-09-01","cap":13.0,"dem":5.1,"note":""},{"tid":"T05","month":"2026-10-01","cap":13.0,"dem":3.09,"note":""},{"tid":"T05","month":"2026-11-01","cap":13.0,"dem":1.71,"note":""},{"tid":"T05","month":"2026-12-01","cap":13.0,"dem":0.76,"note":""},{"tid":"T06","month":"2026-02-01","cap":7.0,"dem":2.35,"note":""},{"tid":"T06","month":"2026-03-01","cap":7.0,"dem":3.87,"note":""},{"tid":"T06","month":"2026-04-01","cap":7.0,"dem":4.88,"note":""},{"tid":"T06","month":"2026-05-01","cap":7.0,"dem":5.47,"note":""},{"tid":"T06","month":"2026-06-01","cap":7.0,"dem":5.87,"note":""},{"tid":"T06","month":"2026-07-01","cap":7.0,"dem":5.3,"note":""},{"tid":"T06","month":"2026-08-01","cap":7.0,"dem":3.79,"note":""},{"tid":"T06","month":"2026-09-01","cap":7.0,"dem":2.78,"note":""},{"tid":"T06","month":"2026-10-01","cap":7.0,"dem":2.09,"note":""},{"tid":"T06","month":"2026-11-01","cap":7.0,"dem":1.51,"note":""},{"tid":"T06","month":"2026-12-01","cap":7.0,"dem":1.21,"note":""},{"tid":"T07","month":"2026-02-01","cap":10.0,"dem":6.85,"note":""},{"tid":"T07","month":"2026-03-01","cap":10.0,"dem":8.87,"note":""},{"tid":"T07","month":"2026-04-01","cap":10.0,"dem":9.02,"note":""},{"tid":"T07","month":"2026-05-01","cap":10.0,"dem":9.18,"note":""},{"tid":"T07","month":"2026-06-01","cap":10.0,"dem":8.96,"note":""},{"tid":"T07","month":"2026-07-01","cap":10.0,"dem":8.08,"note":""},{"tid":"T07","month":"2026-08-01","cap":10.0,"dem":6.36,"note":""},{"tid":"T07","month":"2026-09-01","cap":10.0,"dem":4.26,"note":""},{"tid":"T07","month":"2026-10-01","cap":10.0,"dem":2.32,"note":""},{"tid":"T07","month":"2026-11-01","cap":10.0,"dem":1.03,"note":""},{"tid":"T07","month":"2026-12-01","cap":10.0,"dem":0.31,"note":""},{"tid":"T08","month":"2026-02-01","cap":3.5,"dem":2.9,"note":""},{"tid":"T08","month":"2026-03-01","cap":3.5,"dem":2.98,"note":""},{"tid":"T08","month":"2026-04-01","cap":3.5,"dem":2.45,"note":""},{"tid":"T08","month":"2026-05-01","cap":3.5,"dem":1.8,"note":""},{"tid":"T08","month":"2026-06-01","cap":3.5,"dem":1.8,"note":""},{"tid":"T08","month":"2026-07-01","cap":3.5,"dem":2.14,"note":""},{"tid":"T08","month":"2026-08-01","cap":3.5,"dem":1.79,"note":""},{"tid":"T08","month":"2026-09-01","cap":3.5,"dem":1.56,"note":""},{"tid":"T08","month":"2026-10-01","cap":3.5,"dem":0.96,"note":""},{"tid":"T08","month":"2026-11-01","cap":3.5,"dem":0.72,"note":""},{"tid":"T08","month":"2026-12-01","cap":3.5,"dem":0.3,"note":""},{"tid":"T09","month":"2026-02-01","cap":3.0,"dem":0.66,"note":""},{"tid":"T09","month":"2026-03-01","cap":3.0,"dem":1.32,"note":""},{"tid":"T09","month":"2026-04-01","cap":3.0,"dem":1.4,"note":""},{"tid":"T09","month":"2026-05-01","cap":3.0,"dem":1.74,"note":""},{"tid":"T09","month":"2026-06-01","cap":3.0,"dem":2.28,"note":""},{"tid":"T09","month":"2026-07-01","cap":3.0,"dem":2.95,"note":""},{"tid":"T09","month":"2026-08-01","cap":3.0,"dem":2.16,"note":""},{"tid":"T09","month":"2026-09-01","cap":3.0,"dem":1.35,"note":""},{"tid":"T09","month":"2026-10-01","cap":3.0,"dem":0.82,"note":""},{"tid":"T09","month":"2026-11-01","cap":3.0,"dem":0.26,"note":""},{"tid":"T09","month":"2026-12-01","cap":3.0,"dem":0.07,"note":""}],"demand":[{"pid":"P01","tid":"T01","month":"2026-02-01","dem":1.27},{"pid":"P01","tid":"T02","month":"2026-02-01","dem":0.9},{"pid":"P01","tid":"T03","month":"2026-02-01","dem":0.17},{"pid":"P01","tid":"T05","month":"2026-02-01","dem":0.25},{"pid":"P01","tid":"T06","month":"2026-02-01","dem":0.25},{"pid":"P01","tid":"T07","month":"2026-02-01","dem":0.25},{"pid":"P01","tid":"T08","month":"2026-02-01","dem":0.06},{"pid":"P01","tid":"T09","month":"2026-02-01","dem":0.05},{"pid":"P01","tid":"T01","month":"2026-03-01","dem":1.0},{"pid":"P01","tid":"T02","month":"2026-03-01","dem":0.53},{"pid":"P01","tid":"T03","month":"2026-03-01","dem":2.57},{"pid":"P01","tid":"T04","month":"2026-03-01","dem":1.09},{"pid":"P01","tid":"T05","month":"2026-03-01","dem":0.66},{"pid":"P01","tid":"T06","month":"2026-03-01","dem":0.68},{"pid":"P01","tid":"T07","month":"2026-03-01","dem":0.68},{"pid":"P01","tid":"T08","month":"2026-03-01","dem":0.17},{"pid":"P01","tid":"T09","month":"2026-03-01","dem":0.14},{"pid":"P01","tid":"T01","month":"2026-04-01","dem":0.6},{"pid":"P01","tid":"T02","month":"2026-04-01","dem":0.03},{"pid":"P01","tid":"T03","month":"2026-04-01","dem":4.61},{"pid":"P01","tid":"T04","month":"2026-04-01","dem":2.0},{"pid":"P01","tid":"T05","month":"2026-04-01","dem":1.22},{"pid":"P01","tid":"T06","month":"2026-04-01","dem":0.59},{"pid":"P01","tid":"T07","month":"2026-04-01","dem":0.14},{"pid":"P01","tid":"T08","month":"2026-04-01","dem":0.26},{"pid":"P01","tid":"T01","month":"2026-05-01","dem":0.6},{"pid":"P01","tid":"T03","month":"2026-05-01","dem":4.5},{"pid":"P01","tid":"T04","month":"2026-05-01","dem":2.11},{"pid":"P01","tid":"T05","month":"2026-05-01","dem":1.36},{"pid":"P01","tid":"T06","month":"2026-05-01","dem":0.45},{"pid":"P01","tid":"T01","month":"2026-06-01","dem":0.6},{"pid":"P01","tid":"T03","month":"2026-06-01","dem":4.5},{"pid":"P01","tid":"T04","month":"2026-06-01","dem":2.25},{"pid":"P01","tid":"T05","month":"2026-06-01","dem":1.5},{"pid":"P01","tid":"T06","month":"2026-06-01","dem":0.76},{"pid":"P01","tid":"T01","month":"2026-07-01","dem":0.42},{"pid":"P01","tid":"T02","month":"2026-07-01","dem":0.34},{"pid":"P01","tid":"T03","month":"2026-07-01","dem":2.45},{"pid":"P01","tid":"T04","month":"2026-07-01","dem":2.0},{"pid":"P01","tid":"T06","month":"2026-07-01","dem":0.68},{"pid":"P01","tid":"T07","month":"2026-07-01","dem":0.23},{"pid":"P01","tid":"T08","month":"2026-07-01","dem":0.34},{"pid":"P01","tid":"T09","month":"2026-07-01","dem":0.57},{"pid":"P01","tid":"T01","month":"2026-08-01","dem":0.5},{"pid":"P01","tid":"T02","month":"2026-08-01","dem":0.5},{"pid":"P01","tid":"T03","month":"2026-08-01","dem":1.19},{"pid":"P01","tid":"T04","month":"2026-08-01","dem":0.62},{"pid":"P01","tid":"T06","month":"2026-08-01","dem":0.1},{"pid":"P01","tid":"T07","month":"2026-08-01","dem":0.19},{"pid":"P01","tid":"T09","month":"2026-08-01","dem":0.36},{"pid":"P01","tid":"T01","month":"2026-09-01","dem":0.4},{"pid":"P01","tid":"T02","month":"2026-09-01","dem":0.38},{"pid":"P01","tid":"T03","month":"2026-09-01","dem":0.38},{"pid":"P01","tid":"T04","month":"2026-09-01","dem":0.19},{"pid":"P02","tid":"T01","month":"2026-02-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-02-01","dem":1.95},{"pid":"P02","tid":"T03","month":"2026-02-01","dem":2.41},{"pid":"P02","tid":"T04","month":"2026-02-01","dem":0.67},{"pid":"P02","tid":"T05","month":"2026-02-01","dem":2.01},{"pid":"P02","tid":"T06","month":"2026-02-01","dem":1.61},{"pid":"P02","tid":"T07","month":"2026-02-01","dem":2.41},{"pid":"P02","tid":"T08","month":"2026-02-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-02-01","dem":0.17},{"pid":"P02","tid":"T01","month":"2026-03-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-03-01","dem":1.8},{"pid":"P02","tid":"T03","month":"2026-03-01","dem":2.73},{"pid":"P02","tid":"T04","month":"2026-03-01","dem":0.9},{"pid":"P02","tid":"T05","month":"2026-03-01","dem":2.28},{"pid":"P02","tid":"T06","month":"2026-03-01","dem":1.82},{"pid":"P02","tid":"T07","month":"2026-03-01","dem":2.73},{"pid":"P02","tid":"T08","month":"2026-03-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-03-01","dem":0.23},{"pid":"P02","tid":"T01","month":"2026-04-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-04-01","dem":1.55},{"pid":"P02","tid":"T03","month":"2026-04-01","dem":2.93},{"pid":"P02","tid":"T04","month":"2026-04-01","dem":1.18},{"pid":"P02","tid":"T05","month":"2026-04-01","dem":2.45},{"pid":"P02","tid":"T06","month":"2026-04-01","dem":1.96},{"pid":"P02","tid":"T07","month":"2026-04-01","dem":2.93},{"pid":"P02","tid":"T08","month":"2026-04-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-04-01","dem":0.3},{"pid":"P02","tid":"T01","month":"2026-05-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-05-01","dem":1.29},{"pid":"P02","tid":"T03","month":"2026-05-01","dem":2.99},{"pid":"P02","tid":"T04","month":"2026-05-01","dem":1.46},{"pid":"P02","tid":"T05","month":"2026-05-01","dem":2.49},{"pid":"P02","tid":"T06","month":"2026-05-01","dem":2.0},{"pid":"P02","tid":"T07","month":"2026-05-01","dem":2.99},{"pid":"P02","tid":"T08","month":"2026-05-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-05-01","dem":0.37},{"pid":"P02","tid":"T01","month":"2026-06-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-06-01","dem":1.01},{"pid":"P02","tid":"T03","month":"2026-06-01","dem":2.91},{"pid":"P02","tid":"T04","month":"2026-06-01","dem":1.72},{"pid":"P02","tid":"T05","month":"2026-06-01","dem":2.42},{"pid":"P02","tid":"T06","month":"2026-06-01","dem":1.94},{"pid":"P02","tid":"T07","month":"2026-06-01","dem":2.91},{"pid":"P02","tid":"T08","month":"2026-06-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-06-01","dem":0.43},{"pid":"P02","tid":"T01","month":"2026-07-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-07-01","dem":0.76},{"pid":"P02","tid":"T03","month":"2026-07-01","dem":2.67},{"pid":"P02","tid":"T04","month":"2026-07-01","dem":1.93},{"pid":"P02","tid":"T05","month":"2026-07-01","dem":2.22},{"pid":"P02","tid":"T06","month":"2026-07-01","dem":1.78},{"pid":"P02","tid":"T07","month":"2026-07-01","dem":2.67},{"pid":"P02","tid":"T08","month":"2026-07-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-07-01","dem":0.48},{"pid":"P02","tid":"T01","month":"2026-08-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-08-01","dem":0.56},{"pid":"P02","tid":"T03","month":"2026-08-01","dem":2.31},{"pid":"P02","tid":"T04","month":"2026-08-01","dem":1.99},{"pid":"P02","tid":"T05","month":"2026-08-01","dem":1.92},{"pid":"P02","tid":"T06","month":"2026-08-01","dem":1.54},{"pid":"P02","tid":"T07","month":"2026-08-01","dem":2.31},{"pid":"P02","tid":"T08","month":"2026-08-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-08-01","dem":0.5},{"pid":"P02","tid":"T01","month":"2026-09-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-09-01","dem":0.43},{"pid":"P02","tid":"T03","month":"2026-09-01","dem":1.85},{"pid":"P02","tid":"T04","month":"2026-09-01","dem":1.89},{"pid":"P02","tid":"T05","month":"2026-09-01","dem":1.54},{"pid":"P02","tid":"T06","month":"2026-09-01","dem":1.23},{"pid":"P02","tid":"T07","month":"2026-09-01","dem":1.85},{"pid":"P02","tid":"T08","month":"2026-09-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-09-01","dem":0.47},{"pid":"P02","tid":"T01","month":"2026-10-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-10-01","dem":0.34},{"pid":"P02","tid":"T03","month":"2026-10-01","dem":1.33},{"pid":"P02","tid":"T04","month":"2026-10-01","dem":1.57},{"pid":"P02","tid":"T05","month":"2026-10-01","dem":1.11},{"pid":"P02","tid":"T06","month":"2026-10-01","dem":0.89},{"pid":"P02","tid":"T07","month":"2026-10-01","dem":1.33},{"pid":"P02","tid":"T08","month":"2026-10-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-10-01","dem":0.39},{"pid":"P02","tid":"T01","month":"2026-11-01","dem":1.0},{"pid":"P02","tid":"T02","month":"2026-11-01","dem":0.31},{"pid":"P02","tid":"T03","month":"2026-11-01","dem":0.83},{"pid":"P02","tid":"T04","month":"2026-11-01","dem":1.04},{"pid":"P02","tid":"T05","month":"2026-11-01","dem":0.7},{"pid":"P02","tid":"T06","month":"2026-11-01","dem":0.56},{"pid":"P02","tid":"T07","month":"2026-11-01","dem":0.83},{"pid":"P02","tid":"T08","month":"2026-11-01","dem":0.5},{"pid":"P02","tid":"T09","month":"2026-11-01","dem":0.26},{"pid":"P02","tid":"T01","month":"2026-12-01","dem":0.61},{"pid":"P02","tid":"T02","month":"2026-12-01","dem":0.18},{"pid":"P02","tid":"T03","month":"2026-12-01","dem":0.31},{"pid":"P02","tid":"T04","month":"2026-12-01","dem":0.29},{"pid":"P02","tid":"T05","month":"2026-12-01","dem":0.26},{"pid":"P02","tid":"T06","month":"2026-12-01","dem":0.21},{"pid":"P02","tid":"T07","month":"2026-12-01","dem":0.31},{"pid":"P02","tid":"T08","month":"2026-12-01","dem":0.3},{"pid":"P02","tid":"T09","month":"2026-12-01","dem":0.07},{"pid":"P03","tid":"T01","month":"2026-02-01","dem":0.5},{"pid":"P03","tid":"T02","month":"2026-02-01","dem":0.87},{"pid":"P03","tid":"T03","month":"2026-02-01","dem":1.81},{"pid":"P03","tid":"T04","month":"2026-02-01","dem":0.22},{"pid":"P03","tid":"T06","month":"2026-02-01","dem":0.23},{"pid":"P03","tid":"T08","month":"2026-02-01","dem":0.2},{"pid":"P03","tid":"T09","month":"2026-02-01","dem":0.09},{"pid":"P03","tid":"T01","month":"2026-03-01","dem":0.5},{"pid":"P03","tid":"T02","month":"2026-03-01","dem":0.98},{"pid":"P03","tid":"T03","month":"2026-03-01","dem":3.01},{"pid":"P03","tid":"T04","month":"2026-03-01","dem":0.37},{"pid":"P03","tid":"T06","month":"2026-03-01","dem":0.38},{"pid":"P03","tid":"T08","month":"2026-03-01","dem":0.2},{"pid":"P03","tid":"T09","month":"2026-03-01","dem":0.15},{"pid":"P03","tid":"T01","month":"2026-04-01","dem":0.5},{"pid":"P03","tid":"T02","month":"2026-04-01","dem":0.82},{"pid":"P03","tid":"T03","month":"2026-04-01","dem":3.81},{"pid":"P03","tid":"T04","month":"2026-04-01","dem":0.64},{"pid":"P03","tid":"T06","month":"2026-04-01","dem":0.48},{"pid":"P03","tid":"T08","month":"2026-04-01","dem":0.2},{"pid":"P03","tid":"T09","month":"2026-04-01","dem":0.27},{"pid":"P03","tid":"T01","month":"2026-05-01","dem":0.5},{"pid":"P03","tid":"T02","month":"2026-05-01","dem":0.57},{"pid":"P03","tid":"T03","month":"2026-05-01","dem":3.94},{"pid":"P03","tid":"T04","month":"2026-05-01","dem":0.96},{"pid":"P03","tid":"T06","month":"2026-05-01","dem":0.49},{"pid":"P03","tid":"T08","month":"2026-05-01","dem":0.2},{"pid":"P03","tid":"T09","month":"2026-05-01","dem":0.4},{"pid":"P03","tid":"T01","month":"2026-06-01","dem":0.5},{"pid":"P03","tid":"T02","month":"2026-06-01","dem":0.34},{"pid":"P03","tid":"T03","month":"2026-06-01","dem":3.37},{"pid":"P03","tid":"T04","month":"2026-06-01","dem":1.17},{"pid":"P03","tid":"T06","month":"2026-06-01","dem":0.42},{"pid":"P03","tid":"T08","month":"2026-06-01","dem":0.2},{"pid":"P03","tid":"T09","month":"2026-06-01","dem":0.49},{"pid":"P03","tid":"T01","month":"2026-07-01","dem":0.5},{"pid":"P03","tid":"T02","month":"2026-07-01","dem":0.2},{"pid":"P03","tid":"T03","month":"2026-07-01","dem":2.18},{"pid":"P03","tid":"T04","month":"2026-07-01","dem":1.06},{"pid":"P03","tid":"T06","month":"2026-07-01","dem":0.27},{"pid":"P03","tid":"T08","month":"2026-07-01","dem":0.2},{"pid":"P03","tid":"T09","month":"2026-07-01","dem":0.44},{"pid":"P03","tid":"T01","month":"2026-08-01","dem":0.48},{"pid":"P03","tid":"T02","month":"2026-08-01","dem":0.15},{"pid":"P03","tid":"T03","month":"2026-08-01","dem":0.91},{"pid":"P03","tid":"T04","month":"2026-08-01","dem":0.47},{"pid":"P03","tid":"T06","month":"2026-08-01","dem":0.11},{"pid":"P03","tid":"T08","month":"2026-08-01","dem":0.19},{"pid":"P03","tid":"T09","month":"2026-08-01","dem":0.2},{"pid":"P04","tid":"T01","month":"2026-02-01","dem":1.0},{"pid":"P04","tid":"T02","month":"2026-02-01","dem":0.99},{"pid":"P04","tid":"T05","month":"2026-02-01","dem":2.98},{"pid":"P04","tid":"T07","month":"2026-02-01","dem":1.12},{"pid":"P04","tid":"T04","month":"2026-02-01","dem":0.24},{"pid":"P04","tid":"T08","month":"2026-02-01","dem":0.3},{"pid":"P04","tid":"T01","month":"2026-03-01","dem":1.0},{"pid":"P04","tid":"T02","month":"2026-03-01","dem":0.92},{"pid":"P04","tid":"T05","month":"2026-03-01","dem":3.53},{"pid":"P04","tid":"T07","month":"2026-03-01","dem":1.32},{"pid":"P04","tid":"T04","month":"2026-03-01","dem":0.33},{"pid":"P04","tid":"T08","month":"2026-03-01","dem":0.3},{"pid":"P04","tid":"T01","month":"2026-04-01","dem":1.0},{"pid":"P04","tid":"T02","month":"2026-04-01","dem":0.79},{"pid":"P04","tid":"T05","month":"2026-04-01","dem":3.89},{"pid":"P04","tid":"T07","month":"2026-04-01","dem":1.46},{"pid":"P04","tid":"T04","month":"2026-04-01","dem":0.46},{"pid":"P04","tid":"T08","month":"2026-04-01","dem":0.3},{"pid":"P04","tid":"T01","month":"2026-05-01","dem":1.0},{"pid":"P04","tid":"T02","month":"2026-05-01","dem":0.64},{"pid":"P04","tid":"T05","month":"2026-05-01","dem":3.99},{"pid":"P04","tid":"T07","month":"2026-05-01","dem":1.5},{"pid":"P04","tid":"T04","month":"2026-05-01","dem":0.59},{"pid":"P04","tid":"T08","month":"2026-05-01","dem":0.3},{"pid":"P04","tid":"T01","month":"2026-06-01","dem":1.0},{"pid":"P04","tid":"T02","month":"2026-06-01","dem":0.49},{"pid":"P04","tid":"T05","month":"2026-06-01","dem":3.84},{"pid":"P04","tid":"T07","month":"2026-06-01","dem":1.44},{"pid":"P04","tid":"T04","month":"2026-06-01","dem":0.7},{"pid":"P04","tid":"T08","month":"2026-06-01","dem":0.3},{"pid":"P04","tid":"T01","month":"2026-07-01","dem":1.0},{"pid":"P04","tid":"T02","month":"2026-07-01","dem":0.35},{"pid":"P04","tid":"T05","month":"2026-07-01","dem":3.42},{"pid":"P04","tid":"T07","month":"2026-07-01","dem":1.28},{"pid":"P04","tid":"T04","month":"2026-07-01","dem":0.78},{"pid":"P04","tid":"T08","month":"2026-07-01","dem":0.3},{"pid":"P04","tid":"T01","month":"2026-08-01","dem":1.0},{"pid":"P04","tid":"T02","month":"2026-08-01","dem":0.25},{"pid":"P04","tid":"T05","month":"2026-08-01","dem":2.81},{"pid":"P04","tid":"T07","month":"2026-08-01","dem":1.05},{"pid":"P04","tid":"T04","month":"2026-08-01","dem":0.79},{"pid":"P04","tid":"T08","month":"2026-08-01","dem":0.3},{"pid":"P04","tid":"T01","month":"2026-09-01","dem":1.0},{"pid":"P04","tid":"T02","month":"2026-09-01","dem":0.18},{"pid":"P04","tid":"T05","month":"2026-09-01","dem":2.05},{"pid":"P04","tid":"T07","month":"2026-09-01","dem":0.77},{"pid":"P04","tid":"T04","month":"2026-09-01","dem":0.69},{"pid":"P04","tid":"T08","month":"2026-09-01","dem":0.3},{"pid":"P04","tid":"T01","month":"2026-10-01","dem":1.0},{"pid":"P04","tid":"T02","month":"2026-10-01","dem":0.16},{"pid":"P04","tid":"T05","month":"2026-10-01","dem":1.26},{"pid":"P04","tid":"T07","month":"2026-10-01","dem":0.47},{"pid":"P04","tid":"T04","month":"2026-10-01","dem":0.47},{"pid":"P04","tid":"T08","month":"2026-10-01","dem":0.3},{"pid":"P04","tid":"T01","month":"2026-11-01","dem":0.75},{"pid":"P04","tid":"T02","month":"2026-11-01","dem":0.11},{"pid":"P04","tid":"T05","month":"2026-11-01","dem":0.53},{"pid":"P04","tid":"T07","month":"2026-11-01","dem":0.2},{"pid":"P04","tid":"T04","month":"2026-11-01","dem":0.16},{"pid":"P04","tid":"T08","month":"2026-11-01","dem":0.22},{"pid":"P05","tid":"T01","month":"2026-02-01","dem":0.5},{"pid":"P05","tid":"T07","month":"2026-02-01","dem":0.89},{"pid":"P05","tid":"T08","month":"2026-02-01","dem":1.34},{"pid":"P05","tid":"T09","month":"2026-02-01","dem":0.23},{"pid":"P05","tid":"T04","month":"2026-02-01","dem":0.23},{"pid":"P05","tid":"T01","month":"2026-03-01","dem":0.5},{"pid":"P05","tid":"T07","month":"2026-03-01","dem":0.87},{"pid":"P05","tid":"T08","month":"2026-03-01","dem":1.31},{"pid":"P05","tid":"T09","month":"2026-03-01","dem":0.46},{"pid":"P05","tid":"T04","month":"2026-03-01","dem":0.46},{"pid":"P05","tid":"T01","month":"2026-04-01","dem":0.41},{"pid":"P05","tid":"T07","month":"2026-04-01","dem":0.29},{"pid":"P05","tid":"T08","month":"2026-04-01","dem":0.43},{"pid":"P05","tid":"T09","month":"2026-04-01","dem":0.24},{"pid":"P05","tid":"T04","month":"2026-04-01","dem":0.24},{"pid":"P06","tid":"T01","month":"2026-03-01","dem":0.5},{"pid":"P06","tid":"T02","month":"2026-03-01","dem":0.51},{"pid":"P06","tid":"T06","month":"2026-03-01","dem":0.37},{"pid":"P06","tid":"T07","month":"2026-03-01","dem":0.37},{"pid":"P06","tid":"T04","month":"2026-03-01","dem":0.18},{"pid":"P06","tid":"T09","month":"2026-03-01","dem":0.15},{"pid":"P06","tid":"T01","month":"2026-04-01","dem":0.5},{"pid":"P06","tid":"T02","month":"2026-04-01","dem":0.94},{"pid":"P06","tid":"T06","month":"2026-04-01","dem":0.82},{"pid":"P06","tid":"T07","month":"2026-04-01","dem":0.82},{"pid":"P06","tid":"T04","month":"2026-04-01","dem":0.25},{"pid":"P06","tid":"T09","month":"2026-04-01","dem":0.21},{"pid":"P06","tid":"T01","month":"2026-05-01","dem":0.5},{"pid":"P06","tid":"T02","month":"2026-05-01","dem":0.97},{"pid":"P06","tid":"T06","month":"2026-05-01","dem":1.22},{"pid":"P06","tid":"T07","month":"2026-05-01","dem":1.22},{"pid":"P06","tid":"T04","month":"2026-05-01","dem":0.42},{"pid":"P06","tid":"T09","month":"2026-05-01","dem":0.35},{"pid":"P06","tid":"T01","month":"2026-06-01","dem":0.5},{"pid":"P06","tid":"T02","month":"2026-06-01","dem":0.78},{"pid":"P06","tid":"T06","month":"2026-06-01","dem":1.46},{"pid":"P06","tid":"T07","month":"2026-06-01","dem":1.46},{"pid":"P06","tid":"T04","month":"2026-06-01","dem":0.7},{"pid":"P06","tid":"T09","month":"2026-06-01","dem":0.58},{"pid":"P06","tid":"T01","month":"2026-07-01","dem":0.5},{"pid":"P06","tid":"T02","month":"2026-07-01","dem":0.52},{"pid":"P06","tid":"T06","month":"2026-07-01","dem":1.46},{"pid":"P06","tid":"T07","month":"2026-07-01","dem":1.46},{"pid":"P06","tid":"T04","month":"2026-07-01","dem":1.01},{"pid":"P06","tid":"T09","month":"2026-07-01","dem":0.84},{"pid":"P06","tid":"T01","month":"2026-08-01","dem":0.5},{"pid":"P06","tid":"T02","month":"2026-08-01","dem":0.32},{"pid":"P06","tid":"T06","month":"2026-08-01","dem":1.22},{"pid":"P06","tid":"T07","month":"2026-08-01","dem":1.22},{"pid":"P06","tid":"T04","month":"2026-08-01","dem":1.18},{"pid":"P06","tid":"T09","month":"2026-08-01","dem":0.99},{"pid":"P06","tid":"T01","month":"2026-09-01","dem":0.5},{"pid":"P06","tid":"T02","month":"2026-09-01","dem":0.19},{"pid":"P06","tid":"T06","month":"2026-09-01","dem":0.81},{"pid":"P06","tid":"T07","month":"2026-09-01","dem":0.81},{"pid":"P06","tid":"T04","month":"2026-09-01","dem":1.05},{"pid":"P06","tid":"T09","month":"2026-09-01","dem":0.88},{"pid":"P06","tid":"T01","month":"2026-10-01","dem":0.5},{"pid":"P06","tid":"T02","month":"2026-10-01","dem":0.15},{"pid":"P06","tid":"T06","month":"2026-10-01","dem":0.37},{"pid":"P06","tid":"T07","month":"2026-10-01","dem":0.37},{"pid":"P06","tid":"T04","month":"2026-10-01","dem":0.51},{"pid":"P06","tid":"T09","month":"2026-10-01","dem":0.43},{"pid":"P07","tid":"T01","month":"2026-02-01","dem":0.25},{"pid":"P07","tid":"T05","month":"2026-02-01","dem":0.26},{"pid":"P07","tid":"T02","month":"2026-02-01","dem":0.08},{"pid":"P07","tid":"T03","month":"2026-02-01","dem":0.09},{"pid":"P07","tid":"T04","month":"2026-02-01","dem":0.04},{"pid":"P07","tid":"T01","month":"2026-03-01","dem":0.5},{"pid":"P07","tid":"T05","month":"2026-03-01","dem":1.12},{"pid":"P07","tid":"T02","month":"2026-03-01","dem":0.39},{"pid":"P07","tid":"T03","month":"2026-03-01","dem":0.37},{"pid":"P07","tid":"T04","month":"2026-03-01","dem":0.08},{"pid":"P07","tid":"T01","month":"2026-04-01","dem":0.5},{"pid":"P07","tid":"T05","month":"2026-04-01","dem":2.04},{"pid":"P07","tid":"T02","month":"2026-04-01","dem":0.49},{"pid":"P07","tid":"T03","month":"2026-04-01","dem":0.68},{"pid":"P07","tid":"T04","month":"2026-04-01","dem":0.13},{"pid":"P07","tid":"T01","month":"2026-05-01","dem":0.5},{"pid":"P07","tid":"T05","month":"2026-05-01","dem":2.71},{"pid":"P07","tid":"T02","month":"2026-05-01","dem":0.45},{"pid":"P07","tid":"T03","month":"2026-05-01","dem":0.9},{"pid":"P07","tid":"T04","month":"2026-05-01","dem":0.22},{"pid":"P07","tid":"T01","month":"2026-06-01","dem":0.5},{"pid":"P07","tid":"T05","month":"2026-06-01","dem":2.98},{"pid":"P07","tid":"T02","month":"2026-06-01","dem":0.34},{"pid":"P07","tid":"T03","month":"2026-06-01","dem":0.99},{"pid":"P07","tid":"T04","month":"2026-06-01","dem":0.35},{"pid":"P07","tid":"T01","month":"2026-07-01","dem":0.5},{"pid":"P07","tid":"T05","month":"2026-07-01","dem":2.75},{"pid":"P07","tid":"T02","month":"2026-07-01","dem":0.21},{"pid":"P07","tid":"T03","month":"2026-07-01","dem":0.92},{"pid":"P07","tid":"T04","month":"2026-07-01","dem":0.47},{"pid":"P07","tid":"T01","month":"2026-08-01","dem":0.5},{"pid":"P07","tid":"T05","month":"2026-08-01","dem":2.1},{"pid":"P07","tid":"T02","month":"2026-08-01","dem":0.12},{"pid":"P07","tid":"T03","month":"2026-08-01","dem":0.7},{"pid":"P07","tid":"T04","month":"2026-08-01","dem":0.49},{"pid":"P07","tid":"T01","month":"2026-09-01","dem":0.5},{"pid":"P07","tid":"T05","month":"2026-09-01","dem":1.19},{"pid":"P07","tid":"T02","month":"2026-09-01","dem":0.08},{"pid":"P07","tid":"T03","month":"2026-09-01","dem":0.4},{"pid":"P07","tid":"T04","month":"2026-09-01","dem":0.36},{"pid":"P07","tid":"T01","month":"2026-10-01","dem":0.27},{"pid":"P07","tid":"T05","month":"2026-10-01","dem":0.31},{"pid":"P07","tid":"T02","month":"2026-10-01","dem":0.04},{"pid":"P07","tid":"T03","month":"2026-10-01","dem":0.1},{"pid":"P07","tid":"T04","month":"2026-10-01","dem":0.08},{"pid":"P08","tid":"T01","month":"2026-02-01","dem":0.5},{"pid":"P08","tid":"T02","month":"2026-02-01","dem":1.25},{"pid":"P08","tid":"T05","month":"2026-02-01","dem":0.64},{"pid":"P08","tid":"T04","month":"2026-02-01","dem":0.18},{"pid":"P08","tid":"T03","month":"2026-02-01","dem":0.43},{"pid":"P08","tid":"T01","month":"2026-03-01","dem":0.5},{"pid":"P08","tid":"T02","month":"2026-03-01","dem":1.46},{"pid":"P08","tid":"T05","month":"2026-03-01","dem":1.17},{"pid":"P08","tid":"T04","month":"2026-03-01","dem":0.33},{"pid":"P08","tid":"T03","month":"2026-03-01","dem":0.78},{"pid":"P08","tid":"T01","month":"2026-04-01","dem":0.5},{"pid":"P08","tid":"T02","month":"2026-04-01","dem":1.13},{"pid":"P08","tid":"T05","month":"2026-04-01","dem":1.46},{"pid":"P08","tid":"T04","month":"2026-04-01","dem":0.62},{"pid":"P08","tid":"T03","month":"2026-04-01","dem":0.98},{"pid":"P08","tid":"T01","month":"2026-05-01","dem":0.5},{"pid":"P08","tid":"T02","month":"2026-05-01","dem":0.69},{"pid":"P08","tid":"T05","month":"2026-05-01","dem":1.41},{"pid":"P08","tid":"T04","month":"2026-05-01","dem":0.9},{"pid":"P08","tid":"T03","month":"2026-05-01","dem":0.94},{"pid":"P08","tid":"T01","month":"2026-06-01","dem":0.5},{"pid":"P08","tid":"T02","month":"2026-06-01","dem":0.36},{"pid":"P08","tid":"T05","month":"2026-06-01","dem":1.01},{"pid":"P08","tid":"T04","month":"2026-06-01","dem":0.96},{"pid":"P08","tid":"T03","month":"2026-06-01","dem":0.67},{"pid":"P08","tid":"T01","month":"2026-07-01","dem":0.5},{"pid":"P08","tid":"T02","month":"2026-07-01","dem":0.23},{"pid":"P08","tid":"T05","month":"2026-07-01","dem":0.42},{"pid":"P08","tid":"T04","month":"2026-07-01","dem":0.49},{"pid":"P08","tid":"T03","month":"2026-07-01","dem":0.28},{"pid":"P09","tid":"T01","month":"2026-04-01","dem":0.43},{"pid":"P09","tid":"T02","month":"2026-04-01","dem":0.24},{"pid":"P09","tid":"T03","month":"2026-04-01","dem":0.59},{"pid":"P09","tid":"T04","month":"2026-04-01","dem":0.14},{"pid":"P09","tid":"T06","month":"2026-04-01","dem":0.12},{"pid":"P09","tid":"T08","month":"2026-04-01","dem":0.26},{"pid":"P09","tid":"T01","month":"2026-05-01","dem":0.5},{"pid":"P09","tid":"T02","month":"2026-05-01","dem":0.49},{"pid":"P09","tid":"T03","month":"2026-05-01","dem":1.62},{"pid":"P09","tid":"T04","month":"2026-05-01","dem":0.25},{"pid":"P09","tid":"T06","month":"2026-05-01","dem":0.32},{"pid":"P09","tid":"T08","month":"2026-05-01","dem":0.3},{"pid":"P09","tid":"T01","month":"2026-06-01","dem":0.5},{"pid":"P09","tid":"T02","month":"2026-06-01","dem":0.41},{"pid":"P09","tid":"T03","month":"2026-06-01","dem":2.35},{"pid":"P09","tid":"T04","month":"2026-06-01","dem":0.53},{"pid":"P09","tid":"T06","month":"2026-06-01","dem":0.47},{"pid":"P09","tid":"T08","month":"2026-06-01","dem":0.3},{"pid":"P09","tid":"T01","month":"2026-07-01","dem":0.5},{"pid":"P09","tid":"T02","month":"2026-07-01","dem":0.24},{"pid":"P09","tid":"T03","month":"2026-07-01","dem":2.36},{"pid":"P09","tid":"T04","month":"2026-07-01","dem":0.88},{"pid":"P09","tid":"T06","month":"2026-07-01","dem":0.47},{"pid":"P09","tid":"T08","month":"2026-07-01","dem":0.3},{"pid":"P09","tid":"T01","month":"2026-08-01","dem":0.5},{"pid":"P09","tid":"T02","month":"2026-08-01","dem":0.12},{"pid":"P09","tid":"T03","month":"2026-08-01","dem":1.63},{"pid":"P09","tid":"T04","month":"2026-08-01","dem":0.95},{"pid":"P09","tid":"T06","month":"2026-08-01","dem":0.33},{"pid":"P09","tid":"T08","month":"2026-08-01","dem":0.3},{"pid":"P09","tid":"T01","month":"2026-09-01","dem":0.43},{"pid":"P09","tid":"T02","month":"2026-09-01","dem":0.07},{"pid":"P09","tid":"T03","month":"2026-09-01","dem":0.57},{"pid":"P09","tid":"T04","month":"2026-09-01","dem":0.4},{"pid":"P09","tid":"T06","month":"2026-09-01","dem":0.11},{"pid":"P09","tid":"T08","month":"2026-09-01","dem":0.26},{"pid":"P10","tid":"T01","month":"2026-07-01","dem":0.91},{"pid":"P10","tid":"T02","month":"2026-07-01","dem":0.75},{"pid":"P10","tid":"T03","month":"2026-07-01","dem":0.56},{"pid":"P10","tid":"T04","month":"2026-07-01","dem":0.27},{"pid":"P10","tid":"T06","month":"2026-07-01","dem":0.19},{"pid":"P10","tid":"T05","month":"2026-07-01","dem":0.09},{"pid":"P10","tid":"T01","month":"2026-08-01","dem":1.0},{"pid":"P10","tid":"T02","month":"2026-08-01","dem":1.64},{"pid":"P10","tid":"T03","month":"2026-08-01","dem":1.2},{"pid":"P10","tid":"T04","month":"2026-08-01","dem":0.34},{"pid":"P10","tid":"T06","month":"2026-08-01","dem":0.4},{"pid":"P10","tid":"T05","month":"2026-08-01","dem":0.2},{"pid":"P10","tid":"T01","month":"2026-09-01","dem":1.0},{"pid":"P10","tid":"T02","month":"2026-09-01","dem":1.97},{"pid":"P10","tid":"T03","month":"2026-09-01","dem":1.89},{"pid":"P10","tid":"T04","month":"2026-09-01","dem":0.47},{"pid":"P10","tid":"T06","month":"2026-09-01","dem":0.63},{"pid":"P10","tid":"T05","month":"2026-09-01","dem":0.32},{"pid":"P10","tid":"T01","month":"2026-10-01","dem":1.0},{"pid":"P10","tid":"T02","month":"2026-10-01","dem":1.93},{"pid":"P10","tid":"T03","month":"2026-10-01","dem":2.48},{"pid":"P10","tid":"T04","month":"2026-10-01","dem":0.71},{"pid":"P10","tid":"T06","month":"2026-10-01","dem":0.83},{"pid":"P10","tid":"T05","month":"2026-10-01","dem":0.41},{"pid":"P10","tid":"T01","month":"2026-11-01","dem":1.0},{"pid":"P10","tid":"T02","month":"2026-11-01","dem":1.68},{"pid":"P10","tid":"T03","month":"2026-11-01","dem":2.85},{"pid":"P10","tid":"T04","month":"2026-11-01","dem":1.05},{"pid":"P10","tid":"T06","month":"2026-11-01","dem":0.95},{"pid":"P10","tid":"T05","month":"2026-11-01","dem":0.48},{"pid":"P10","tid":"T01","month":"2026-12-01","dem":1.0},{"pid":"P10","tid":"T02","month":"2026-12-01","dem":1.31},{"pid":"P10","tid":"T03","month":"2026-12-01","dem":2.99},{"pid":"P10","tid":"T04","month":"2026-12-01","dem":1.44},{"pid":"P10","tid":"T06","month":"2026-12-01","dem":1.0},{"pid":"P10","tid":"T05","month":"2026-12-01","dem":0.5},{"pid":"P11","tid":"T01","month":"2026-02-01","dem":0.5},{"pid":"P11","tid":"T02","month":"2026-02-01","dem":0.54},{"pid":"P11","tid":"T06","month":"2026-02-01","dem":0.26},{"pid":"P11","tid":"T04","month":"2026-02-01","dem":0.12},{"pid":"P11","tid":"T09","month":"2026-02-01","dem":0.12},{"pid":"P11","tid":"T07","month":"2026-02-01","dem":0.13},{"pid":"P11","tid":"T01","month":"2026-03-01","dem":0.5},{"pid":"P11","tid":"T02","month":"2026-03-01","dem":0.97},{"pid":"P11","tid":"T06","month":"2026-03-01","dem":0.62},{"pid":"P11","tid":"T04","month":"2026-03-01","dem":0.19},{"pid":"P11","tid":"T09","month":"2026-03-01","dem":0.19},{"pid":"P11","tid":"T07","month":"2026-03-01","dem":0.31},{"pid":"P11","tid":"T01","month":"2026-04-01","dem":0.5},{"pid":"P11","tid":"T02","month":"2026-04-01","dem":0.88},{"pid":"P11","tid":"T06","month":"2026-04-01","dem":0.91},{"pid":"P11","tid":"T04","month":"2026-04-01","dem":0.38},{"pid":"P11","tid":"T09","month":"2026-04-01","dem":0.38},{"pid":"P11","tid":"T07","month":"2026-04-01","dem":0.46},{"pid":"P11","tid":"T01","month":"2026-05-01","dem":0.5},{"pid":"P11","tid":"T02","month":"2026-05-01","dem":0.59},{"pid":"P11","tid":"T06","month":"2026-05-01","dem":0.99},{"pid":"P11","tid":"T04","month":"2026-05-01","dem":0.62},{"pid":"P11","tid":"T09","month":"2026-05-01","dem":0.62},{"pid":"P11","tid":"T07","month":"2026-05-01","dem":0.49},{"pid":"P11","tid":"T01","month":"2026-06-01","dem":0.5},{"pid":"P11","tid":"T02","month":"2026-06-01","dem":0.32},{"pid":"P11","tid":"T06","month":"2026-06-01","dem":0.82},{"pid":"P11","tid":"T04","month":"2026-06-01","dem":0.78},{"pid":"P11","tid":"T09","month":"2026-06-01","dem":0.78},{"pid":"P11","tid":"T07","month":"2026-06-01","dem":0.41},{"pid":"P11","tid":"T01","month":"2026-07-01","dem":0.5},{"pid":"P11","tid":"T02","month":"2026-07-01","dem":0.18},{"pid":"P11","tid":"T06","month":"2026-07-01","dem":0.45},{"pid":"P11","tid":"T04","month":"2026-07-01","dem":0.62},{"pid":"P11","tid":"T09","month":"2026-07-01","dem":0.62},{"pid":"P11","tid":"T07","month":"2026-07-01","dem":0.22},{"pid":"P11","tid":"T01","month":"2026-08-01","dem":0.24},{"pid":"P11","tid":"T02","month":"2026-08-01","dem":0.07},{"pid":"P11","tid":"T06","month":"2026-08-01","dem":0.09},{"pid":"P11","tid":"T04","month":"2026-08-01","dem":0.11},{"pid":"P11","tid":"T09","month":"2026-08-01","dem":0.11},{"pid":"P11","tid":"T07","month":"2026-08-01","dem":0.04},{"pid":"P12","tid":"T01","month":"2026-02-01","dem":0.5},{"pid":"P12","tid":"T07","month":"2026-02-01","dem":2.05},{"pid":"P12","tid":"T08","month":"2026-02-01","dem":0.5},{"pid":"P12","tid":"T04","month":"2026-02-01","dem":0.08},{"pid":"P12","tid":"T01","month":"2026-03-01","dem":0.5},{"pid":"P12","tid":"T07","month":"2026-03-01","dem":2.59},{"pid":"P12","tid":"T08","month":"2026-03-01","dem":0.5},{"pid":"P12","tid":"T04","month":"2026-03-01","dem":0.12},{"pid":"P12","tid":"T01","month":"2026-04-01","dem":0.5},{"pid":"P12","tid":"T07","month":"2026-04-01","dem":2.92},{"pid":"P12","tid":"T08","month":"2026-04-01","dem":0.5},{"pid":"P12","tid":"T04","month":"2026-04-01","dem":0.18},{"pid":"P12","tid":"T01","month":"2026-05-01","dem":0.5},{"pid":"P12","tid":"T07","month":"2026-05-01","dem":2.98},{"pid":"P12","tid":"T08","month":"2026-05-01","dem":0.5},{"pid":"P12","tid":"T04","month":"2026-05-01","dem":0.23},{"pid":"P12","tid":"T01","month":"2026-06-01","dem":0.5},{"pid":"P12","tid":"T07","month":"2026-06-01","dem":2.74},{"pid":"P12","tid":"T08","month":"2026-06-01","dem":0.5},{"pid":"P12","tid":"T04","month":"2026-06-01","dem":0.28},{"pid":"P12","tid":"T01","month":"2026-07-01","dem":0.5},{"pid":"P12","tid":"T07","month":"2026-07-01","dem":2.22},{"pid":"P12","tid":"T08","month":"2026-07-01","dem":0.5},{"pid":"P12","tid":"T04","month":"2026-07-01","dem":0.3},{"pid":"P12","tid":"T01","month":"2026-08-01","dem":0.5},{"pid":"P12","tid":"T07","month":"2026-08-01","dem":1.55},{"pid":"P12","tid":"T08","month":"2026-08-01","dem":0.5},{"pid":"P12","tid":"T04","month":"2026-08-01","dem":0.26},{"pid":"P12","tid":"T01","month":"2026-09-01","dem":0.5},{"pid":"P12","tid":"T07","month":"2026-09-01","dem":0.83},{"pid":"P12","tid":"T08","month":"2026-09-01","dem":0.5},{"pid":"P12","tid":"T04","month":"2026-09-01","dem":0.15},{"pid":"P12","tid":"T01","month":"2026-10-01","dem":0.16},{"pid":"P12","tid":"T07","month":"2026-10-01","dem":0.15},{"pid":"P12","tid":"T08","month":"2026-10-01","dem":0.16},{"pid":"P12","tid":"T04","month":"2026-10-01","dem":0.02}],"benefits":[{"key":"DCI-B-01","pid":"P01","name":"Call-center intake time saved","type":"Cost saving","value":182400.0,"base":"2027-02-13","fc":"2027-03-11","status":"Delayed","owner":"VP, Claims Operations"},{"key":"DCI-B-02","pid":"P01","name":"Claims pre-filled by document AI","type":"Non-financial","value":0.0,"base":"2026-08-13","fc":"2026-09-11","status":"Delayed","owner":"Director, Digital Claims"},{"key":"PAC-B-01","pid":"P02","name":"Retire the on-premises policy data center","type":"Cost saving","value":620000.0,"base":"2027-04-01","fc":"2027-05-14","status":"Delayed","owner":"VP, Policy Administration"},{"key":"AGP-B-01","pid":"P03","name":"Fewer agent help-desk calls","type":"Cost saving","value":95000.0,"base":"2026-12-01","fc":"2026-12-01","status":"On track","owner":"VP, Agency Distribution"},{"key":"DWM-B-01","pid":"P04","name":"Legacy warehouse licenses retired","type":"Cost saving","value":210000.0,"base":"2027-01-01","fc":"2027-01-01","status":"On track","owner":"Chief Financial Officer"},{"key":"MFA-B-01","pid":"P05","name":"Cyber-insurance premium credit for MFA coverage","type":"Cost saving","value":35000.0,"base":"2026-07-01","fc":"2026-07-01","status":"On track","owner":"Chief Information Security Officer"},{"key":"CCT-B-01","pid":"P06","name":"Lower telephony license and carrier costs","type":"Cost saving","value":150000.0,"base":"2027-01-01","fc":"2027-01-01","status":"On track","owner":"VP, Customer Service"},{"key":"FRA-B-01","pid":"P07","name":"Fraud leakage avoided","type":"Loss reduction","value":480000.0,"base":"2027-01-01","fc":"2027-01-01","status":"On track","owner":"Director, Special Investigations"},{"key":"RRA-B-01","pid":"P08","name":"Manual quarter-end reporting effort removed","type":"Cost saving","value":70000.0,"base":"2026-09-30","fc":"2026-10-30","status":"Delayed","owner":"Corporate Controller"},{"key":"BPO-B-01","pid":"P09","name":"Fewer late payments and policy lapses","type":"Revenue retention","value":120000.0,"base":"2026-12-01","fc":"2026-12-01","status":"On track","owner":"Director, Billing Operations"},{"key":"URE-B-01","pid":"P10","name":"Faster quote turnaround for commercial lines","type":"Revenue growth","value":350000.0,"base":"2027-09-01","fc":"2027-09-01","status":"On track","owner":"Chief Underwriting Officer"},{"key":"HRS-B-01","pid":"P11","name":"On-premises HR servers retired","type":"Cost saving","value":60000.0,"base":"2026-10-01","fc":"2026-10-09","status":"Delayed","owner":"Chief Human Resources Officer"},{"key":"NET-B-01","pid":"P12","name":"Lower network circuit costs","type":"Cost saving","value":110000.0,"base":"2026-12-01","fc":"2026-12-01","status":"On track","owner":"Chief Information Officer"}]}</script>
+<script>
+(function () {
+  'use strict';
+  const DATA = JSON.parse(document.getElementById('pmo-data').textContent);
+  const NS = 'http://www.w3.org/2000/svg';
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const SEV = { 'Red': 0, 'Amber': 1, 'Green': 2, 'Complete': 3, 'Not started': 4 };
+  const PTS = { 'Green': 100, 'Amber': 50, 'Red': 0 };
+  const MINUS = '\u2212';
+
+  // ---------- helpers
+  function h(tag, attrs, text) {
+    const e = document.createElement(tag);
+    if (attrs) { Object.keys(attrs).forEach(function (k) { if (k === 'class') { e.className = attrs[k]; } else { e.setAttribute(k, attrs[k]); } }); }
+    if (text !== undefined && text !== null) { e.textContent = text; }
+    return e;
+  }
+  function s(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) { Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); }
+    if (text !== undefined && text !== null) { e.textContent = text; }
+    return e;
+  }
+  function clear(id) { const e = document.getElementById(id); e.textContent = ''; return e; }
+  function parseD(str) { const p = str.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+  function fmtDate(str) { const d = new Date(parseD(str)); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function fmtShort(str) { const d = new Date(parseD(str)); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; }
+  function fmtMonth(str) { const d = new Date(parseD(str)); return MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function sign(v) { return v < 0 ? MINUS : ''; }
+  function money(v) { return sign(v) + '$' + Math.round(Math.abs(v)).toLocaleString('en-US'); }
+  function moneyC(v) {
+    const a = Math.abs(v);
+    if (a >= 1e6) { return sign(v) + '$' + (a / 1e6).toFixed(2) + 'M'; }
+    if (a >= 1e3) { return sign(v) + '$' + Math.round(a / 1e3) + 'K'; }
+    return sign(v) + '$' + Math.round(a);
+  }
+  function signedC(v) { return (v > 0 ? '+' : '') + moneyC(v); }
+  function r2(v) { return (v === null || v === undefined || !isFinite(v)) ? '\u2014' : v.toFixed(2); }
+  function pct(v) { return Math.round(v * 100) + '%'; }
+  function niceMax(v) {
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    const steps = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    for (let i = 0; i < steps.length; i++) { if (steps[i] * p >= v) { return steps[i] * p; } }
+    return 10 * p;
+  }
+
+  // ---------- data indexes
+  const P = {}; DATA.projects.forEach(function (p) { P[p.id] = p; });
+  const ST = {}; DATA.status.forEach(function (r) { (ST[r.pid] = ST[r.pid] || {})[r.date] = r; });
+  const SNAPS = DATA.meta.snapshots;
+  const DEPTS = Array.from(new Set(DATA.projects.map(function (p) { return p.dept; }))).sort();
+  const state = { date: SNAPS[SNAPS.length - 1], dept: 'All', sel: 'P01' };
+
+  function inScope() { return DATA.projects.filter(function (p) { return state.dept === 'All' || p.dept === state.dept; }); }
+  function st(pid, date) { return ST[pid][date || state.date]; }
+  function prevSnap(date) { const i = SNAPS.indexOf(date); return i > 0 ? SNAPS[i - 1] : null; }
+  function spiOf(r) { return r.pv ? r.ev / r.pv : null; }
+  function cpiOf(r) { return r.ac ? r.ev / r.ac : null; }
+  function eacOf(p, r) {
+    if (r.life === 'Not started') { return p.bac; }
+    if (r.life === 'Closed') { return r.ac; }
+    const c = cpiOf(r);
+    return c ? p.bac / c : p.bac;
+  }
+  function openAt(r, date) { return r.type === 'Threat' && r.raised <= date && (!r.closed || r.closed > date); }
+  function sortRows(list, date) {
+    return list.slice().sort(function (a, b) {
+      const ra = st(a.id, date), rb = st(b.id, date);
+      return (SEV[ra.ro] - SEV[rb.ro]) || (b.bac - a.bac);
+    });
+  }
+  function portfolio(date) {
+    const ps = inScope();
+    const ids = new Set(ps.map(function (p) { return p.id; }));
+    const out = { pv: 0, ev: 0, ac: 0, bac: 0, eac: 0, ohr: 0, counts: { 'Red': 0, 'Amber': 0, 'Green': 0, 'Complete': 0, 'Not started': 0 }, n: ps.length };
+    let wSum = 0, wPts = 0, redBac = 0;
+    ps.forEach(function (p) {
+      const r = st(p.id, date);
+      out.pv += r.pv; out.ev += r.ev; out.ac += r.ac; out.bac += p.bac; out.eac += eacOf(p, r); out.ohr += r.ohr;
+      out.counts[r.ro] += 1;
+      if (r.life === 'In progress') { wSum += p.bac; wPts += p.bac * PTS[r.ro]; if (r.ro === 'Red') { redBac += p.bac; } }
+    });
+    out.vac = out.bac - out.eac;
+    out.spi = out.pv ? out.ev / out.pv : null;
+    out.cpi = out.ac ? out.ev / out.ac : null;
+    out.health = wSum ? wPts / wSum : null;
+    out.inflightBac = wSum; out.redBac = redBac;
+    out.inflight = out.counts['Red'] + out.counts['Amber'] + out.counts['Green'];
+    out.exposure = DATA.risks.filter(function (r) { return ids.has(r.pid) && openAt(r, date); })
+      .reduce(function (a, r) { return a + r.ppct / 100 * r.cost; }, 0);
+    return out;
+  }
+  function monthOf(date) { return date.slice(0, 7) + '-01'; }
+  function capacityRows(date) {
+    const m = monthOf(date);
+    const ids = new Set(inScope().map(function (p) { return p.id; }));
+    return DATA.teams.map(function (t) {
+      const c = DATA.capacity.find(function (x) { return x.tid === t.id && x.month === m; });
+      const part = DATA.demand.filter(function (x) { return x.tid === t.id && x.month === m && ids.has(x.pid); })
+        .reduce(function (a, x) { return a + x.dem; }, 0);
+      return { team: t, cap: c ? c.cap : 0, dem: c ? c.dem : 0, part: part, note: c ? c.note : '' };
+    });
+  }
+
+  // ---------- status icon (shape + color + word: never color alone)
+  const RAG_COLOR = { 'Red': 'var(--crit)', 'Amber': 'var(--warn)', 'Green': 'var(--good)', 'Complete': 'var(--neutral)', 'Not started': 'var(--neutral)' };
+  function shapeEl(level, cx, cy, r) {
+    const c = RAG_COLOR[level];
+    if (level === 'Red') { return s('rect', { x: cx - r, y: cy - r, width: 2 * r, height: 2 * r, rx: 1.5, fill: c }); }
+    if (level === 'Amber') { return s('path', { d: 'M' + cx + ' ' + (cy - r * 1.15) + ' L' + (cx + r * 1.15) + ' ' + (cy + r * 0.95) + ' L' + (cx - r * 1.15) + ' ' + (cy + r * 0.95) + ' Z', fill: c }); }
+    if (level === 'Green') { return s('circle', { cx: cx, cy: cy, r: r, fill: c }); }
+    if (level === 'Complete') { return s('path', { d: 'M' + (cx - r) + ' ' + cy + ' L' + (cx - r * 0.3) + ' ' + (cy + r * 0.7) + ' L' + (cx + r) + ' ' + (cy - r * 0.8), stroke: c, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); }
+    return s('circle', { cx: cx, cy: cy, r: r - 1, fill: 'none', stroke: c, 'stroke-width': 1.5 });
+  }
+  function icon(level) {
+    const svg = s('svg', { viewBox: '0 0 12 12', 'aria-hidden': 'true' });
+    svg.appendChild(shapeEl(level, 6, 6, 4.5));
+    return svg;
+  }
+  function chip(level) {
+    const span = h('span', { class: 'chip' });
+    span.appendChild(icon(level));
+    span.appendChild(document.createTextNode(level));
+    return span;
+  }
+
+  // ---------- tooltip
+  const tip = document.getElementById('tip');
+  function showTip(evt, title, lines) {
+    tip.textContent = '';
+    tip.appendChild(h('div', { class: 't-title' }, title));
+    lines.forEach(function (ln) {
+      const row = h('div', { class: 't-row' });
+      if (ln.color) { const k = h('span', { class: 't-key' }); k.style.background = ln.color; row.appendChild(k); }
+      if (ln.value !== undefined) { row.appendChild(h('b', null, ln.value)); }
+      if (ln.label) { row.appendChild(h('span', null, ln.label)); }
+      tip.appendChild(row);
+    });
+    tip.hidden = false;
+    let x, y;
+    if (evt && evt.clientX !== undefined && evt.type.indexOf('pointer') === 0) { x = evt.clientX; y = evt.clientY; }
+    else { const b = evt.target.getBoundingClientRect(); x = b.right; y = b.top; }
+    const w = tip.offsetWidth, ht = tip.offsetHeight;
+    let left = x + 14, top = y + 14;
+    if (left + w > window.innerWidth - 8) { left = x - w - 14; }
+    if (top + ht > window.innerHeight - 8) { top = y - ht - 14; }
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  function hideTip() { tip.hidden = true; }
+  function bindTip(el, fn) {
+    el.addEventListener('pointermove', function (e) { const c = fn(); showTip(e, c[0], c[1]); });
+    el.addEventListener('pointerleave', hideTip);
+    el.addEventListener('focus', function (e) { const c = fn(); showTip(e, c[0], c[1]); });
+    el.addEventListener('blur', hideTip);
+  }
+  function tableView(id, headers, rows) {
+    const box = clear(id);
+    const t = h('table');
+    const tr = h('tr');
+    headers.forEach(function (x) { tr.appendChild(h('th', { scope: 'col' }, x)); });
+    t.appendChild(h('thead')).appendChild(tr);
+    const tb = h('tbody');
+    rows.forEach(function (r) { const row = h('tr'); r.forEach(function (c) { row.appendChild(h('td', null, c)); }); tb.appendChild(row); });
+    t.appendChild(tb);
+    box.appendChild(t);
+  }
+  function hbarPath(x0, x1, y, ht) {
+    const r = Math.min(4, Math.abs(x1 - x0) / 2, ht / 2);
+    if (Math.abs(x1 - x0) < 0.5) { return ''; }
+    if (x1 > x0) { return 'M' + x0 + ' ' + y + ' H' + (x1 - r) + ' Q' + x1 + ' ' + y + ' ' + x1 + ' ' + (y + r) + ' V' + (y + ht - r) + ' Q' + x1 + ' ' + (y + ht) + ' ' + (x1 - r) + ' ' + (y + ht) + ' H' + x0 + ' Z'; }
+    return 'M' + x0 + ' ' + y + ' H' + (x1 + r) + ' Q' + x1 + ' ' + y + ' ' + x1 + ' ' + (y + r) + ' V' + (y + ht - r) + ' Q' + x1 + ' ' + (y + ht) + ' ' + (x1 + r) + ' ' + (y + ht) + ' H' + x0 + ' Z';
+  }
+  function select(pid) { state.sel = pid; renderTable(); renderScatter(); renderCurve(); renderCard(); }
+
+  // ---------- KPI row
+  function tile(opts) {
+    const t = h('div', { class: 'tile' + (opts.hero ? ' hero' : '') });
+    t.appendChild(h('div', { class: 'label' }, opts.label));
+    const v = h('div', { class: 'value' });
+    if (opts.valueNode) { v.appendChild(opts.valueNode); } else { v.textContent = opts.value; }
+    if (opts.unit) { v.appendChild(h('small', null, opts.unit)); }
+    t.appendChild(v);
+    if (opts.delta) { t.appendChild(h('div', { class: 'delta ' + opts.delta.cls }, opts.delta.text)); }
+    t.appendChild(h('div', { class: 'note' }, opts.note));
+    return t;
+  }
+  function deltaOf(cur, prev, digits, label) {
+    if (cur === null || prev === null || prev === undefined) { return null; }
+    const d = cur - prev;
+    const shown = Math.abs(d).toFixed(digits);
+    if (Number(shown) === 0) { return { cls: 'flat', text: 'No change vs ' + label }; }
+    return { cls: d > 0 ? 'good' : 'bad', text: (d > 0 ? '\u25B2 +' : '\u25BC ' + MINUS) + shown + ' vs ' + label };
+  }
+  function renderKPIs() {
+    const box = clear('kpis');
+    const k = portfolio(state.date);
+    const pd = prevSnap(state.date);
+    const kp = pd ? portfolio(pd) : null;
+    const pl = pd ? fmtShort(pd) : '';
+    box.appendChild(tile({ hero: true, label: 'Portfolio health score', value: k.health === null ? '\u2014' : String(Math.round(k.health)), unit: ' / 100',
+      delta: kp ? deltaOf(k.health === null ? null : Math.round(k.health), kp.health === null ? null : Math.round(kp.health), 0, pl) : null,
+      note: 'Budget-weighted: green 100, amber 50, red 0' }));
+    const counts = h('span', { class: 'chip' });
+    ['Red', 'Amber', 'Green'].forEach(function (lv, i) {
+      if (i) { counts.appendChild(document.createTextNode('\u2002')); }
+      counts.appendChild(icon(lv));
+      counts.appendChild(document.createTextNode(String(k.counts[lv])));
+    });
+    box.appendChild(tile({ label: 'In-flight projects: red, amber, green', valueNode: counts,
+      note: k.counts['Complete'] + ' complete and ' + k.counts['Not started'] + ' not started' }));
+    box.appendChild(tile({ label: 'Schedule performance (SPI)', value: r2(k.spi), delta: kp ? deltaOf(k.spi, kp.spi, 2, pl) : null,
+      note: 'EV ' + moneyC(k.ev) + ' against PV ' + moneyC(k.pv) }));
+    box.appendChild(tile({ label: 'Cost performance (CPI)', value: r2(k.cpi), delta: kp ? deltaOf(k.cpi, kp.cpi, 2, pl) : null,
+      note: 'EV ' + moneyC(k.ev) + ' against AC ' + moneyC(k.ac) }));
+    box.appendChild(tile({ label: 'Estimate at completion', value: moneyC(k.eac),
+      note: 'VAC ' + moneyC(k.vac) + ' against budget ' + moneyC(k.bac) }));
+    box.appendChild(tile({ label: 'Open high risks (score \u2265 12)', value: String(k.ohr),
+      note: 'Exposure ' + moneyC(k.exposure) + ' (probability \u00D7 cost impact)' }));
+    const caps = capacityRows(state.date);
+    const over = caps.filter(function (c) { return c.dem > c.cap; }).sort(function (a, b) { return (b.dem - b.cap) - (a.dem - a.cap); });
+    box.appendChild(tile({ label: 'Teams over capacity', value: over.length + ' of ' + caps.length,
+      note: over.length ? over[0].team.name + ': ' + over[0].dem.toFixed(1) + ' FTE needed, ' + over[0].cap.toFixed(1) + ' available' : 'Every team has room in ' + fmtMonth(monthOf(state.date)) }));
+  }
+
+  // ---------- project table
+  function renderTable() {
+    const box = clear('projTable');
+    const k = portfolio(state.date);
+    const share = k.inflightBac ? k.redBac / k.inflightBac : 0;
+    document.getElementById('tTable').textContent = k.counts['Red'] + ' of ' + k.inflight + ' in-flight projects are red, and they hold ' +
+      pct(share) + ' of in-flight budget';
+    const t = h('table', { class: 'ptable' });
+    const cols = [['Project', ''], ['Department', ''], ['Approach', ''], ['Budget (BAC)', 'num'], ['% complete', 'num'], ['SPI', 'num'], ['CPI', 'num'],
+      ['Days late', 'num'], ['Schedule', ''], ['Cost', ''], ['Scope', ''], ['Overall', ''], ['Overall, Feb to status date', ''], ['High risks', 'num']];
+    const hr = h('tr');
+    cols.forEach(function (c) { hr.appendChild(h('th', { scope: 'col', class: c[1] }, c[0])); });
+    t.appendChild(h('thead')).appendChild(hr);
+    const tb = h('tbody');
+    sortRows(inScope(), state.date).forEach(function (p) {
+      const r = st(p.id);
+      const tr = h('tr', { tabindex: '0', 'aria-selected': String(p.id === state.sel) });
+      const name = h('td');
+      name.appendChild(h('div', { class: 'pname' }, p.name));
+      name.appendChild(h('div', { class: 'pcode' }, p.code + ' \u00B7 ' + r.phase));
+      tr.appendChild(name);
+      tr.appendChild(h('td', null, p.dept));
+      tr.appendChild(h('td', null, p.method));
+      tr.appendChild(h('td', { class: 'num' }, moneyC(p.bac)));
+      tr.appendChild(h('td', { class: 'num' }, pct(r.pct)));
+      tr.appendChild(h('td', { class: 'num' }, r2(spiOf(r))));
+      tr.appendChild(h('td', { class: 'num' }, r2(cpiOf(r))));
+      tr.appendChild(h('td', { class: 'num' }, r.life === 'Not started' ? '\u2014' : String(r.slip)));
+      [r.rs, r.rc, r.rsc].forEach(function (lv) { const td = h('td'); td.appendChild(chip(lv)); tr.appendChild(td); });
+      const ov = h('td');
+      ov.appendChild(chip(r.ro));
+      if (r.rrep !== r.ro) { ov.appendChild(h('span', { class: 'mismatch' }, 'PM reported ' + r.rrep)); }
+      tr.appendChild(ov);
+      const tdT = h('td');
+      const tr5 = h('span', { class: 'trend', 'aria-label': 'Overall status by month' });
+      SNAPS.filter(function (d) { return d <= state.date; }).forEach(function (d) {
+        const ic = icon(st(p.id, d).ro);
+        ic.setAttribute('aria-hidden', 'false');
+        ic.setAttribute('role', 'img');
+        ic.appendChild(s('title', null, fmtMonth(d) + ': ' + st(p.id, d).ro));
+        tr5.appendChild(ic);
+      });
+      tdT.appendChild(tr5);
+      tr.appendChild(tdT);
+      tr.appendChild(h('td', { class: 'num' }, String(r.ohr)));
+      tr.addEventListener('click', function () { select(p.id); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(p.id); } });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    box.appendChild(t);
+  }
+
+  // ---------- SPI vs CPI scatter
+  function renderScatter() {
+    const box = clear('scatter');
+    const W = 560, H = 400, m = { l: 52, r: 18, t: 14, b: 46 };
+    const lo = 0.80, hi = 1.10;
+    const x = function (v) { return m.l + (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * (W - m.l - m.r); };
+    const y = function (v) { return H - m.b - (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * (H - m.t - m.b); };
+    const pts = inScope().map(function (p) { return { p: p, r: st(p.id) }; })
+      .filter(function (o) { return o.r.life === 'In progress' && o.r.pv > 0 && o.r.ac > 0; });
+    const behindOver = pts.filter(function (o) { return spiOf(o.r) < 1 && cpiOf(o.r) < 1; }).length;
+    document.getElementById('tScatter').textContent = behindOver + ' of ' + pts.length + ' in-flight projects are behind schedule and over budget';
+    const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Scatter chart of SPI against CPI for ' + pts.length + ' in-flight projects' });
+    for (let v = 0.80; v <= 1.1001; v += 0.05) {
+      svg.appendChild(s('line', { class: 'gridline', x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }));
+      svg.appendChild(s('line', { class: 'gridline', x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
+      svg.appendChild(s('text', { class: 'tick', x: x(v), y: H - m.b + 16, 'text-anchor': 'middle' }, v.toFixed(2)));
+      svg.appendChild(s('text', { class: 'tick', x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end' }, v.toFixed(2)));
+    }
+    svg.appendChild(s('line', { class: 'axisline', x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
+    svg.appendChild(s('line', { class: 'axisline', x1: m.l, x2: m.l, y1: m.t, y2: H - m.b }));
+    svg.appendChild(s('line', { class: 'refline', x1: x(1), x2: x(1), y1: m.t, y2: H - m.b }));
+    svg.appendChild(s('line', { class: 'refline', x1: m.l, x2: W - m.r, y1: y(1), y2: y(1) }));
+    svg.appendChild(s('text', { x: x(1) + 4, y: H - m.b - 6 }, 'CPI 1.0'));
+    svg.appendChild(s('text', { x: W - m.r - 2, y: y(1) - 6, 'text-anchor': 'end' }, 'SPI 1.0'));
+    svg.appendChild(s('text', { x: (m.l + W - m.r) / 2, y: H - 8, 'text-anchor': 'middle' }, 'Cost performance index (CPI): right is under budget'));
+    svg.appendChild(s('text', { x: 14, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', transform: 'rotate(-90 14 ' + ((m.t + H - m.b) / 2) + ')' }, 'Schedule performance index (SPI): up is ahead'));
+    [['Ahead, over budget', m.l + 8, m.t + 14, 'start'], ['Ahead, under budget', W - m.r - 8, m.t + 14, 'end'],
+     ['Behind, over budget', m.l + 8, H - m.b - 22, 'start'], ['Behind, under budget', W - m.r - 8, H - m.b - 22, 'end']]
+      .forEach(function (q) { svg.appendChild(s('text', { class: 'ink', x: q[1], y: q[2], 'text-anchor': q[3], 'font-weight': '600' }, q[0])); });
+    pts.sort(function (a, b) { return (a.p.id === state.sel) - (b.p.id === state.sel); });
+    pts.forEach(function (o) {
+      const cx = x(cpiOf(o.r)), cy = y(spiOf(o.r));
+      const g = s('g');
+      if (o.p.id === state.sel) { g.appendChild(s('circle', { cx: cx, cy: cy, r: 10, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5 })); }
+      const ring = shapeEl(o.r.ro, cx, cy, 6.5);
+      ring.setAttribute('stroke', 'var(--surface)'); ring.setAttribute('stroke-width', 4); ring.setAttribute('fill', 'var(--surface)');
+      g.appendChild(ring);
+      g.appendChild(shapeEl(o.r.ro, cx, cy, 5.5));
+      if (o.p.id === state.sel || o.r.ro === 'Red') {
+        const right = cx < W - 80;
+        g.appendChild(s('text', { class: 'ink', x: cx + (right ? 12 : -12), y: cy - 8, 'text-anchor': right ? 'start' : 'end', 'font-weight': '600' }, o.p.code));
+      }
+      const hit = s('circle', { class: 'hit', cx: cx, cy: cy, r: 14, tabindex: '0', role: 'button',
+        'aria-label': o.p.name + ': SPI ' + r2(spiOf(o.r)) + ', CPI ' + r2(cpiOf(o.r)) + ', overall ' + o.r.ro });
+      bindTip(hit, function () { return [o.p.name, [{ value: r2(spiOf(o.r)), label: 'SPI' }, { value: r2(cpiOf(o.r)), label: 'CPI' }, { value: o.r.ro, label: 'overall status' }, { value: String(o.r.slip), label: 'days late (forecast)' }]]; });
+      hit.addEventListener('click', function () { select(o.p.id); });
+      hit.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(o.p.id); } });
+      g.appendChild(hit);
+      svg.appendChild(g);
+    });
+    box.appendChild(svg);
+    const lg = h('div', { class: 'legend' });
+    ['Red', 'Amber', 'Green'].forEach(function (lv) { const k = h('span', { class: 'key' }); k.appendChild(icon(lv)); k.appendChild(document.createTextNode(lv + ' overall')); lg.appendChild(k); });
+    box.appendChild(lg);
+    tableView('scatterTable', ['Project', 'SPI', 'CPI', 'Overall'], pts.map(function (o) { return [o.p.code + ' ' + o.p.name, r2(spiOf(o.r)), r2(cpiOf(o.r)), o.r.ro]; }));
+  }
+
+  // ---------- VAC diverging bars
+  function renderVac() {
+    const box = clear('vac');
+    const items = inScope().map(function (p) { const r = st(p.id); return { p: p, r: r, vac: p.bac - eacOf(p, r) }; })
+      .filter(function (o) { return o.r.life !== 'Not started'; })
+      .sort(function (a, b) { return a.vac - b.vac; });
+    const total = items.reduce(function (a, o) { return a + o.vac; }, 0);
+    const over = items.filter(function (o) { return o.vac < 0; }).reduce(function (a, o) { return a + o.vac; }, 0);
+    const worst = items[0];
+    document.getElementById('tVac').textContent = worst && worst.vac < 0
+      ? worst.p.code + ' accounts for ' + pct(worst.vac / over) + ' of the ' + moneyC(-over) + ' forecast overrun'
+      : 'No project forecasts an overrun';
+    const W = 560, row = 26, m = { l: 160, r: 70, t: 8, b: 24 };
+    const H = m.t + m.b + row * Math.max(items.length, 1);
+    const minRaw = Math.min(0, Math.min.apply(null, items.map(function (o) { return o.vac; }).concat([0])));
+    const maxV = Math.max(0, Math.max.apply(null, items.map(function (o) { return o.vac; }).concat([0])));
+    const minV = minRaw - ((maxV - minRaw) || 1) * 0.22;
+    const span = (maxV - minV) || 1;
+    const x = function (v) { return m.l + (v - minV) / span * (W - m.l - m.r); };
+    const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Bar chart of variance at completion by project; total ' + moneyC(total) });
+    items.forEach(function (o, i) {
+      const yy = m.t + i * row;
+      const bh = 14, by = yy + (row - bh) / 2;
+      svg.appendChild(s('text', { class: 'ink', x: m.l - 10, y: by + 11, 'text-anchor': 'end' }, o.p.code + ' \u00B7 ' + (o.p.name.length > 20 ? o.p.name.slice(0, 19) + '\u2026' : o.p.name)));
+      const path = hbarPath(x(0), x(o.vac), by, bh);
+      if (path) { svg.appendChild(s('path', { d: path, fill: o.vac < 0 ? 'var(--div-neg)' : 'var(--div-pos)' })); }
+      const lx = o.vac < 0 ? x(o.vac) - 6 : x(o.vac) + 6;
+      svg.appendChild(s('text', { class: 'tick ink', x: lx, y: by + 11, 'text-anchor': o.vac < 0 ? 'end' : 'start' }, signedC(Math.round(o.vac))));
+      const hit = s('rect', { class: 'hit', x: 0, y: yy, width: W, height: row, tabindex: '0', 'aria-label': o.p.name + ' VAC ' + money(o.vac) });
+      bindTip(hit, function () { return [o.p.name, [{ value: money(o.vac), label: 'VAC' }, { value: money(eacOf(o.p, o.r)), label: 'EAC (CPI method)' }, { value: money(o.p.bac), label: 'BAC' }]]; });
+      svg.appendChild(hit);
+    });
+    svg.appendChild(s('line', { class: 'axisline', x1: x(0), x2: x(0), y1: m.t - 4, y2: H - m.b + 4, stroke: 'var(--ink-2)' }));
+    svg.appendChild(s('text', { x: x(0), y: H - 6, 'text-anchor': 'middle' }, '$0'));
+    svg.appendChild(s('text', { x: x(minV), y: H - 6, 'text-anchor': 'start' }, '\u2190 forecast overrun'));
+    box.appendChild(svg);
+    tableView('vacTable', ['Project', 'BAC', 'EAC (CPI)', 'VAC'], items.map(function (o) { return [o.p.code + ' ' + o.p.name, money(o.p.bac), money(eacOf(o.p, o.r)), money(o.vac)]; }));
+  }
+
+  // ---------- S-curve (drill-through)
+  function renderCurve() {
+    const box = clear('curve');
+    const p = P[state.sel], r = st(p.id);
+    const raw = DATA.weekly[p.id] || [];
+    const pts = raw.map(function (w) { const past = w[0] <= state.date; return { d: w[0], t: parseD(w[0]), pv: w[1], ev: past ? w[2] : null, ac: past ? w[3] : null }; });
+    const eac = eacOf(p, r);
+    const sv = r.ev - r.pv, cv = r.ev - r.ac;
+    let title;
+    if (r.life === 'Not started') { title = p.code + ' has not started; planned value begins on ' + fmtDate(p.start); }
+    else if (r.life === 'Closed') { title = p.code + ' closed with actual cost ' + money(r.ac) + ' against a budget of ' + money(p.bac); }
+    else { title = p.code + ': earned value is ' + moneyC(Math.abs(sv)) + (sv < 0 ? ' behind' : ' ahead of') + ' plan, and actual cost is ' + moneyC(Math.abs(cv)) + (cv < 0 ? ' above' : ' below') + ' earned value at ' + fmtShort(state.date); }
+    document.getElementById('tCurve').textContent = title;
+    const lg = clear('curveLegend');
+    [['PV', 'Planned value', 'var(--s1)', r.pv], ['EV', 'Earned value', 'var(--s2)', r.ev], ['AC', 'Actual cost', 'var(--s3)', r.ac]].forEach(function (k) {
+      const span = h('span', { class: 'key' });
+      const sv2 = s('svg', { viewBox: '0 0 18 10', 'aria-hidden': 'true' });
+      sv2.appendChild(s('line', { x1: 1, x2: 17, y1: 5, y2: 5, stroke: k[2], 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+      span.appendChild(sv2);
+      span.appendChild(document.createTextNode(k[1] + ' (' + k[0] + ') '));
+      span.appendChild(h('b', null, money(k[3])));
+      lg.appendChild(span);
+    });
+    if (!pts.length) { return; }
+    const W = 760, H = 330, m = { l: 62, r: 120, t: 26, b: 34 };
+    const t0 = pts[0].t;
+    const t1 = Math.max(pts[pts.length - 1].t, parseD(r.fc));
+    const ymax = niceMax(Math.max(p.bac, eac) * 1.06);
+    const x = function (t) { return m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r); };
+    const y = function (v) { return H - m.b - v / ymax * (H - m.t - m.b); };
+    const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'S-curve of PV, EV and AC for ' + p.name });
+    for (let i = 0; i <= 5; i++) {
+      const v = ymax * i / 5;
+      svg.appendChild(s('line', { class: i ? 'gridline' : 'axisline', x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
+      svg.appendChild(s('text', { class: 'tick', x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end' }, moneyC(v)));
+    }
+    const months = [];
+    let d = new Date(t0); d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+    while (d.getTime() <= t1) { months.push(d.getTime()); d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)); }
+    const every = months.length > 12 ? 3 : (months.length > 7 ? 2 : 1);
+    months.forEach(function (t, i) {
+      if (i % every) { return; }
+      const dd = new Date(t);
+      svg.appendChild(s('line', { class: 'axisline', x1: x(t), x2: x(t), y1: H - m.b, y2: H - m.b + 4 }));
+      svg.appendChild(s('text', { class: 'tick', x: x(t), y: H - m.b + 16, 'text-anchor': 'middle' }, MON[dd.getUTCMonth()] + (dd.getUTCMonth() === 0 ? ' ' + dd.getUTCFullYear() : '')));
+    });
+    // reference lines: BAC and EAC (dashed, secondary ink, named with their number)
+    const yb = y(p.bac), ye = y(eac);
+    svg.appendChild(s('line', { class: 'refline', x1: m.l, x2: W - m.r, y1: yb, y2: yb }));
+    if (Math.abs(yb - ye) >= 14) {
+      svg.appendChild(s('line', { class: 'refline', x1: m.l, x2: W - m.r, y1: ye, y2: ye }));
+      svg.appendChild(s('text', { x: W - m.r + 6, y: yb + 4 }, 'BAC ' + moneyC(p.bac)));
+      svg.appendChild(s('text', { x: W - m.r + 6, y: ye + 4 }, 'EAC ' + moneyC(eac)));
+    } else {
+      svg.appendChild(s('text', { x: W - m.r + 6, y: yb - 2 }, 'BAC ' + moneyC(p.bac)));
+      svg.appendChild(s('text', { x: W - m.r + 6, y: yb + 11 }, 'EAC ' + moneyC(eac)));
+    }
+    const tsd = parseD(state.date);
+    if (tsd >= t0 && tsd <= t1) {
+      svg.appendChild(s('line', { class: 'refline', x1: x(tsd), x2: x(tsd), y1: m.t - 6, y2: H - m.b }));
+      const left = x(tsd) > (W - m.r) * 0.6;
+      svg.appendChild(s('text', { x: x(tsd) + (left ? -4 : 4), y: m.t - 10, 'text-anchor': left ? 'end' : 'start' }, 'Status date ' + fmtShort(state.date)));
+    }
+    if (r.life === 'In progress' && r.fc > p.finish) {
+      const tf = parseD(r.fc);
+      svg.appendChild(s('line', { class: 'refline', x1: x(tf), x2: x(tf), y1: m.t, y2: H - m.b }));
+      svg.appendChild(s('text', { x: x(tf) - 6, y: H - m.b - 10, 'text-anchor': 'end' }, 'Forecast finish ' + fmtShort(r.fc) + ' (' + r.slip + ' days late)'));
+    }
+    function line(key, color) {
+      const seg = pts.filter(function (q) { return q[key] !== null && q[key] !== undefined; });
+      if (!seg.length) { return; }
+      const dstr = seg.map(function (q, i) { return (i ? 'L' : 'M') + x(q.t).toFixed(1) + ' ' + y(q[key]).toFixed(1); }).join(' ');
+      svg.appendChild(s('path', { d: dstr, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      const last = seg[seg.length - 1];
+      svg.appendChild(s('circle', { cx: x(last.t), cy: y(last[key]), r: 4, fill: color, stroke: 'var(--surface)', 'stroke-width': 2 }));
+    }
+    line('pv', 'var(--s1)'); line('ev', 'var(--s2)'); line('ac', 'var(--s3)');
+    // crosshair layer
+    const guide = s('line', { x1: 0, x2: 0, y1: m.t, y2: H - m.b, stroke: 'var(--ink-2)', 'stroke-width': 1, visibility: 'hidden' });
+    svg.appendChild(guide);
+    const dots = ['pv', 'ev', 'ac'].map(function (k, i) { const c = s('circle', { r: 4, fill: ['var(--s1)', 'var(--s2)', 'var(--s3)'][i], stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden' }); svg.appendChild(c); return c; });
+    const overlay = s('rect', { class: 'hit', x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, tabindex: '0', 'aria-label': 'S-curve data: use the left and right arrow keys to move week by week' });
+    let idx = pts.length - 1;
+    function at(i, evt) {
+      idx = Math.max(0, Math.min(pts.length - 1, i));
+      const q = pts[idx];
+      guide.setAttribute('x1', x(q.t)); guide.setAttribute('x2', x(q.t)); guide.setAttribute('visibility', 'visible');
+      ['pv', 'ev', 'ac'].forEach(function (k, j) {
+        if (q[k] === null || q[k] === undefined) { dots[j].setAttribute('visibility', 'hidden'); return; }
+        dots[j].setAttribute('cx', x(q.t)); dots[j].setAttribute('cy', y(q[k])); dots[j].setAttribute('visibility', 'visible');
+      });
+      const lines = [];
+      if (q.pv !== null) { lines.push({ color: 'var(--s1)', value: money(q.pv), label: 'PV' }); }
+      if (q.ev !== null) { lines.push({ color: 'var(--s2)', value: money(q.ev), label: 'EV' }); }
+      if (q.ac !== null) { lines.push({ color: 'var(--s3)', value: money(q.ac), label: 'AC' }); }
+      showTip(evt, 'Week ending ' + fmtDate(q.d), lines);
+    }
+    overlay.addEventListener('pointermove', function (e) {
+      const b = svg.getBoundingClientRect();
+      const px = (e.clientX - b.left) / b.width * W;
+      const t = t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0);
+      let best = 0, bd = Infinity;
+      pts.forEach(function (q, i) { const dd = Math.abs(q.t - t); if (dd < bd) { bd = dd; best = i; } });
+      at(best, e);
+    });
+    function off() { guide.setAttribute('visibility', 'hidden'); dots.forEach(function (c) { c.setAttribute('visibility', 'hidden'); }); hideTip(); }
+    overlay.addEventListener('pointerleave', off);
+    overlay.addEventListener('blur', off);
+    overlay.addEventListener('focus', function (e) { at(idx, e); });
+    overlay.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); at(idx - 1, e); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); at(idx + 1, e); }
+    });
+    svg.appendChild(overlay);
+    box.appendChild(svg);
+    tableView('curveTable', ['Week ending', 'PV', 'EV', 'AC'], pts.map(function (q) { return [fmtDate(q.d), money(q.pv), q.ev === null ? '' : money(q.ev), q.ac === null ? '' : money(q.ac)]; }));
+  }
+
+  // ---------- selected project card
+  function renderCard() {
+    const box = clear('pcard');
+    const p = P[state.sel], r = st(p.id);
+    box.appendChild(h('h3', null, p.name));
+    box.appendChild(h('p', { class: 'meta' }, p.dept + ' \u00B7 sponsor: ' + p.sponsor + ' \u00B7 ' + p.method + ' \u00B7 ' + p.pm));
+    const line = h('div');
+    line.appendChild(chip(r.ro));
+    line.appendChild(document.createTextNode('\u2003Phase: ' + r.phase));
+    box.appendChild(line);
+    box.appendChild(h('p', { class: 'comment' }, r.comment));
+    const grid = h('div', { class: 'metrics' });
+    const eac = eacOf(p, r);
+    const tcpi = (p.bac - r.ac) ? (p.bac - r.ev) / (p.bac - r.ac) : null;
+    [['BAC', moneyC(p.bac)], ['EV', moneyC(r.ev)], ['AC', moneyC(r.ac)], ['SPI', r2(spiOf(r))], ['CPI', r2(cpiOf(r))], ['TCPI', r.life === 'In progress' ? r2(tcpi) : '\u2014'],
+     ['EAC (CPI)', moneyC(eac)], ['VAC', moneyC(p.bac - eac)], ['Forecast finish', fmtDate(r.fc)]].forEach(function (mtr) {
+      const dv = h('div', null, mtr[0]); dv.appendChild(h('b', null, mtr[1])); grid.appendChild(dv);
+    });
+    box.appendChild(grid);
+    box.appendChild(h('h4', null, 'Open threats at the status date'));
+    const ul = h('ul', { class: 'mini' });
+    const open = DATA.risks.filter(function (x) { return x.pid === p.id && openAt(x, state.date); })
+      .sort(function (a, b) { return (b.score - a.score) || (b.cost - a.cost); });
+    open.slice(0, 5).forEach(function (x) {
+      const li = h('li');
+      li.appendChild(h('span', { class: 'score', title: 'Probability x impact' }, String(x.score)));
+      const tx = h('span', null, x.rid + ' ' + x.title);
+      tx.appendChild(h('span', { class: 'owner' }, 'Owner: ' + x.owner));
+      li.appendChild(tx);
+      ul.appendChild(li);
+    });
+    if (!open.length) { ul.appendChild(h('li', null, 'No open threats at this date.')); }
+    if (open.length > 5) { ul.appendChild(h('li', null, '+ ' + (open.length - 5) + ' more lower-scoring threats')); }
+    box.appendChild(ul);
+    box.appendChild(h('h4', null, 'Planned benefits'));
+    const ub = h('ul', { class: 'mini' });
+    DATA.benefits.filter(function (b) { return b.pid === p.id; }).forEach(function (b) {
+      const li = h('li');
+      const tx = h('span', null, b.name + (b.value ? ': ' + moneyC(b.value) + ' a year' : ' (non-financial)'));
+      tx.appendChild(h('span', { class: 'owner' }, b.status + ': planned ' + fmtDate(b.base) + ', forecast ' + fmtDate(b.fc)));
+      li.appendChild(tx);
+      ub.appendChild(li);
+    });
+    box.appendChild(ub);
+  }
+
+  // ---------- risk heat map
+  function heatLevel(n) { return n <= 0 ? 0 : (n >= 6 ? 6 : n); }
+  function renderHeat() {
+    const box = clear('heat');
+    const ids = new Set(inScope().map(function (p) { return p.id; }));
+    const open = DATA.risks.filter(function (r) { return ids.has(r.pid) && openAt(r, state.date); });
+    const high = open.filter(function (r) { return r.score >= 12; });
+    document.getElementById('tHeat').textContent = high.length + ' of ' + open.length + ' open threats sit in the high zone';
+    const cw = 76, ch = 48, m = { l: 74, t: 8, r: 10, b: 46 };
+    const W = m.l + cw * 5 + m.r, H = m.t + ch * 5 + m.b;
+    const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Risk heat map: ' + open.length + ' open threats by probability and impact', style: 'max-width:520px' });
+    const cell = function (pr, im) { return open.filter(function (r) { return r.p === pr && r.i === im; }); };
+    for (let pr = 5; pr >= 1; pr--) {
+      const yy = m.t + (5 - pr) * ch;
+      svg.appendChild(s('text', { class: 'tick', x: m.l - 10, y: yy + ch / 2 + 4, 'text-anchor': 'end' }, String(pr)));
+      for (let im = 1; im <= 5; im++) {
+        const xx = m.l + (im - 1) * cw;
+        const list = cell(pr, im);
+        const lv = heatLevel(list.length);
+        svg.appendChild(s('rect', { x: xx + 1, y: yy + 1, width: cw - 2, height: ch - 2, rx: 4, fill: lv ? 'var(--h' + lv + ')' : 'var(--surface-2)' }));
+        if (list.length) {
+          svg.appendChild(s('text', { x: xx + cw / 2, y: yy + ch / 2 + 5, 'text-anchor': 'middle', 'font-size': '14', 'font-weight': '600', style: 'fill: var(--h' + lv + 't)' }, String(list.length)));
+          const hit = s('rect', { class: 'hit', x: xx, y: yy, width: cw, height: ch, tabindex: '0', 'aria-label': list.length + ' open threats at probability ' + pr + ' and impact ' + im });
+          bindTip(hit, function () {
+            const rowsT = list.slice(0, 6).map(function (r) { return { value: P[r.pid].code + ' ' + r.rid, label: r.title }; });
+            if (list.length > 6) { rowsT.push({ label: '+ ' + (list.length - 6) + ' more' }); }
+            return ['Probability ' + pr + ' \u00D7 impact ' + im + ' = ' + (pr * im) + ' \u00B7 ' + list.length + ' open', rowsT];
+          });
+          svg.appendChild(hit);
+        }
+      }
+    }
+    for (let im = 1; im <= 5; im++) { svg.appendChild(s('text', { class: 'tick', x: m.l + (im - 0.5) * cw, y: m.t + 5 * ch + 16, 'text-anchor': 'middle' }, String(im))); }
+    svg.appendChild(s('text', { x: m.l + 2.5 * cw, y: H - 8, 'text-anchor': 'middle' }, 'Impact (1 minor to 5 severe)'));
+    svg.appendChild(s('text', { x: 16, y: m.t + 2.5 * ch, 'text-anchor': 'middle', transform: 'rotate(-90 16 ' + (m.t + 2.5 * ch) + ')' }, 'Probability (1 rare to 5 almost certain)'));
+    // outline of the high zone (score >= 12)
+    let dpath = '';
+    const isHigh = function (pr, im) { return pr >= 1 && pr <= 5 && im >= 1 && im <= 5 && pr * im >= 12; };
+    for (let pr = 1; pr <= 5; pr++) {
+      for (let im = 1; im <= 5; im++) {
+        if (!isHigh(pr, im)) { continue; }
+        const x0 = m.l + (im - 1) * cw, y0 = m.t + (5 - pr) * ch, x1 = x0 + cw, y1 = y0 + ch;
+        if (!isHigh(pr + 1, im)) { dpath += 'M' + x0 + ' ' + y0 + ' H' + x1 + ' '; }
+        if (!isHigh(pr - 1, im)) { dpath += 'M' + x0 + ' ' + y1 + ' H' + x1 + ' '; }
+        if (!isHigh(pr, im - 1)) { dpath += 'M' + x0 + ' ' + y0 + ' V' + y1 + ' '; }
+        if (!isHigh(pr, im + 1)) { dpath += 'M' + x1 + ' ' + y0 + ' V' + y1 + ' '; }
+      }
+    }
+    svg.appendChild(s('path', { d: dpath, stroke: 'var(--crit)', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'square' }));
+    box.appendChild(svg);
+    const lg = h('div', { class: 'legend' });
+    [1, 2, 3, 4, 5, 6].forEach(function (n) {
+      const k = h('span', { class: 'key' });
+      const sw = s('svg', { viewBox: '0 0 18 10', 'aria-hidden': 'true' });
+      sw.appendChild(s('rect', { x: 0, y: 0, width: 18, height: 10, rx: 2, fill: 'var(--h' + n + ')' }));
+      k.appendChild(sw); k.appendChild(document.createTextNode(n === 6 ? '6+' : String(n)));
+      lg.appendChild(k);
+    });
+    const kz = h('span', { class: 'key' });
+    const sz = s('svg', { viewBox: '0 0 18 10', 'aria-hidden': 'true' });
+    sz.appendChild(s('rect', { x: 1, y: 1, width: 16, height: 8, fill: 'none', stroke: 'var(--crit)', 'stroke-width': 2 }));
+    kz.appendChild(sz); kz.appendChild(document.createTextNode('high zone'));
+    lg.appendChild(document.createTextNode('Open threats per cell:'));
+    lg.appendChild(kz);
+    box.appendChild(lg);
+    const ul = clear('topRisks');
+    open.slice().sort(function (a, b) { return (b.score - a.score) || (b.cost - a.cost); }).slice(0, 5).forEach(function (r) {
+      const li = h('li');
+      li.appendChild(h('span', { class: 'score' }, String(r.score)));
+      const tx = h('span', null, P[r.pid].code + ' ' + r.rid + ': ' + r.title);
+      tx.appendChild(h('span', { class: 'owner' }, 'Owner: ' + r.owner + ' \u00B7 most-likely cost ' + money(r.cost)));
+      li.appendChild(tx);
+      ul.appendChild(li);
+    });
+    tableView('heatTable', ['Risk', 'Project', 'Title', 'P', 'I', 'Score', 'Owner'],
+      open.slice().sort(function (a, b) { return b.score - a.score; }).map(function (r) { return [r.rid, P[r.pid].code, r.title, String(r.p), String(r.i), String(r.score), r.owner]; }));
+  }
+
+  // ---------- capacity bullets
+  function renderCap() {
+    const box = clear('cap');
+    const rows = capacityRows(state.date);
+    const over = rows.filter(function (c) { return c.dem > c.cap; }).sort(function (a, b) { return (b.dem - b.cap) - (a.dem - a.cap); });
+    const mlabel = fmtMonth(monthOf(state.date));
+    document.getElementById('tCap').textContent = over.length
+      ? over[0].team.name + ' needs ' + (over[0].dem - over[0].cap).toFixed(1) + ' FTE more than it has in ' + mlabel
+      : 'Every shared team has spare capacity in ' + mlabel;
+    const lg = clear('capLegend');
+    const k1 = h('span', { class: 'key' });
+    const s1 = s('svg', { viewBox: '0 0 18 10', 'aria-hidden': 'true' }); s1.appendChild(s('rect', { x: 0, y: 1, width: 18, height: 8, rx: 2, fill: 'var(--s1)' }));
+    k1.appendChild(s1); k1.appendChild(document.createTextNode(state.dept === 'All' ? 'Demand, all projects' : 'Demand, ' + state.dept)); lg.appendChild(k1);
+    if (state.dept !== 'All') {
+      const k2 = h('span', { class: 'key' });
+      const s2 = s('svg', { viewBox: '0 0 18 10', 'aria-hidden': 'true' }); s2.appendChild(s('rect', { x: 0, y: 1, width: 18, height: 8, rx: 2, fill: 'var(--deemph)' }));
+      k2.appendChild(s2); k2.appendChild(document.createTextNode('Demand, other departments')); lg.appendChild(k2);
+    }
+    const k3 = h('span', { class: 'key' });
+    const s3 = s('svg', { viewBox: '0 0 18 10', 'aria-hidden': 'true' }); s3.appendChild(s('line', { x1: 9, x2: 9, y1: 0, y2: 10, stroke: 'var(--ink)', 'stroke-width': 2 }));
+    k3.appendChild(s3); k3.appendChild(document.createTextNode('Capacity')); lg.appendChild(k3);
+    const W = 560, row = 30, m = { l: 170, r: 128, t: 6, b: 24 };
+    const H = m.t + m.b + row * rows.length;
+    const maxV = niceMax(Math.max.apply(null, rows.map(function (c) { return Math.max(c.cap, c.dem); })) * 1.05);
+    const x = function (v) { return m.l + v / maxV * (W - m.l - m.r); };
+    const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Demand against capacity by team for ' + mlabel });
+    for (let i = 0; i <= 4; i++) {
+      const v = maxV * i / 4;
+      svg.appendChild(s('line', { class: i ? 'gridline' : 'axisline', x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }));
+      svg.appendChild(s('text', { class: 'tick', x: x(v), y: H - 8, 'text-anchor': 'middle' }, (Math.round(v * 10) / 10) + ' FTE'));
+    }
+    rows.forEach(function (c, i) {
+      const yy = m.t + i * row, bh = 14, by = yy + (row - bh) / 2;
+      svg.appendChild(s('text', { class: 'ink', x: m.l - 10, y: by + 11, 'text-anchor': 'end' }, c.team.name));
+      if (state.dept === 'All') {
+        const pth = hbarPath(x(0), x(c.dem), by, bh); if (pth) { svg.appendChild(s('path', { d: pth, fill: 'var(--s1)' })); }
+      } else {
+        const xa = x(c.part), xb = x(c.dem);
+        if (c.part > 0.01) { svg.appendChild(s('rect', { x: x(0), y: by, width: Math.max(0, xa - x(0) - (c.dem - c.part > 0.01 ? 1 : 0)), height: bh, fill: 'var(--s1)' })); }
+        if (c.dem - c.part > 0.01) { const pth2 = hbarPath(xa + (c.part > 0.01 ? 1 : 0), xb, by, bh); if (pth2) { svg.appendChild(s('path', { d: pth2, fill: 'var(--deemph)' })); } }
+      }
+      svg.appendChild(s('line', { x1: x(c.cap), x2: x(c.cap), y1: by - 5, y2: by + bh + 5, stroke: 'var(--ink)', 'stroke-width': 2 }));
+      const gap = c.dem - c.cap;
+      const lab = s('text', { class: 'tick ink', x: W - m.r + 10, y: by + 11 }, c.dem.toFixed(1) + ' / ' + c.cap.toFixed(1));
+      svg.appendChild(lab);
+      if (gap > 0) {
+        const gx = W - m.r + 72;
+        svg.appendChild(s('path', { d: 'M' + gx + ' ' + (by + 1) + ' L' + (gx + 6) + ' ' + (by + 11) + ' L' + (gx - 6) + ' ' + (by + 11) + ' Z', fill: 'var(--crit)' }));
+        svg.appendChild(s('text', { class: 'tick ink', x: gx + 10, y: by + 11, 'font-weight': '600' }, '+' + gap.toFixed(1)));
+      }
+      const hit = s('rect', { class: 'hit', x: 0, y: yy, width: W, height: row, tabindex: '0', 'aria-label': c.team.name + ': demand ' + c.dem.toFixed(1) + ' FTE, capacity ' + c.cap.toFixed(1) + ' FTE' });
+      bindTip(hit, function () {
+        const L = [{ value: c.dem.toFixed(2) + ' FTE', label: 'demand' }, { value: c.cap.toFixed(2) + ' FTE', label: 'capacity' },
+          { value: (gap > 0 ? '+' : '') + gap.toFixed(2) + ' FTE', label: gap > 0 ? 'over capacity' : 'spare' }];
+        if (state.dept !== 'All') { L.splice(1, 0, { value: c.part.toFixed(2) + ' FTE', label: 'from ' + state.dept }); }
+        if (c.note) { L.push({ label: c.note }); }
+        return [c.team.name + ', ' + mlabel, L];
+      });
+      svg.appendChild(hit);
+    });
+    box.appendChild(svg);
+    tableView('capTable', ['Team', 'Demand FTE', 'Capacity FTE', 'Gap FTE', 'Note'],
+      rows.map(function (c) { return [c.team.name, c.dem.toFixed(2), c.cap.toFixed(2), (c.dem - c.cap).toFixed(2), c.note]; }));
+  }
+
+  // ---------- filters
+  function renderAll() {
+    document.getElementById('statusLabel').textContent = fmtDate(state.date);
+    renderKPIs(); renderTable(); renderScatter(); renderVac(); renderCurve(); renderCard(); renderHeat(); renderCap();
+  }
+  const fDate = document.getElementById('fDate'), fDept = document.getElementById('fDept');
+  SNAPS.forEach(function (d) { fDate.appendChild(h('option', { value: d }, fmtDate(d))); });
+  fDate.value = state.date;
+  fDept.appendChild(h('option', { value: 'All' }, 'All departments'));
+  DEPTS.forEach(function (d) { fDept.appendChild(h('option', { value: d }, d)); });
+  fDate.addEventListener('change', function () { state.date = fDate.value; renderAll(); });
+  fDept.addEventListener('change', function () {
+    state.dept = fDept.value;
+    const scope = inScope();
+    if (!scope.some(function (p) { return p.id === state.sel; })) { state.sel = sortRows(scope, state.date)[0].id; }
+    renderAll();
+  });
+  document.getElementById('fReset').addEventListener('click', function () {
+    state.date = SNAPS[SNAPS.length - 1]; state.dept = 'All'; state.sel = 'P01';
+    fDate.value = state.date; fDept.value = 'All'; renderAll();
+  });
+  renderAll();
+  document.body.setAttribute('data-rendered', 'ok');
+})();
+</script>
+</body>
+</html>

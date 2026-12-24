@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the AI status-report copilot | Abhijeet Deshpande</title>
+<meta name="description" content="Run the AI status-report copilot's own Python code in your browser: change a status rule, rerun the report, and fact-check an AI-drafted narrative. Fictional company, simulated data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Cpath d='M32 14l18 18-18 18-18-18z' fill='%23ffe600'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#111;--soft:#55554f;--plane:#d8d8d4;--plane2:#efefec;--line:#bdbdb8;--yellow:#ffe600;
+  --red:#c62828;--red-bg:#fdecea;--amber:#9a6700;--amber-bg:#fff4d6;--green:#1b7a3d;--green-bg:#e6f4ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bar{padding:10px 18px;background:#111;color:#fff;font-size:14px;border-bottom:4px solid var(--yellow)}
+.bar a{color:var(--yellow);font-weight:700;text-decoration:none}
+.bar a:hover,.bar a:focus-visible{text-decoration:underline}
+main{max-width:1120px;margin:0 auto;padding:36px 20px 64px}
+.kicker{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--soft)}
+.kicker span{padding:2px 10px;border:1px solid var(--line);border-radius:99px}
+.kicker .dark{background:#111;color:#fff;border-color:#111}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:24px;line-height:1.25;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 6px}
+.lead{font-size:18px;max-width:78ch;margin:0 0 12px}
+.fine{font-size:14px;color:var(--soft);max-width:90ch}
+#loader{display:flex;align-items:center;gap:12px;margin:22px 0 0;padding:14px 16px;background:var(--plane2);border-radius:10px;font-weight:600}
+#loader.err{background:var(--red-bg);color:var(--red)}
+.spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:#111;border-radius:50%;animation:s 1s linear infinite;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+section.step{margin-top:40px;padding-top:28px;border-top:2px solid #111}
+.try{background:#fffbe0;border-left:4px solid var(--yellow);padding:10px 14px;margin:12px 0 18px;max-width:90ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 6px;margin:0}
+legend{font-weight:700;padding:0 6px}
+.field{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;margin:0 0 8px;font-size:14px}
+.field.check{grid-template-columns:1fr 92px}
+.field input[type=number]{width:92px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.field input[type=checkbox]{width:20px;height:20px;justify-self:start}
+.field input.changed{border-color:#111;background:#fffbe0;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+button{font:inherit;font-weight:700;padding:9px 16px;border-radius:8px;border:2px solid #111;background:#111;color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#111}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.rag{display:inline-block;min-width:64px;text-align:center;padding:2px 10px;border-radius:99px;font-weight:800;font-size:13px;letter-spacing:.03em}
+.rag.RED{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.rag.AMBER{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.rag.GREEN{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+.rag.PASS{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+.rag.HOLD{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.overall{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:18px;font-weight:700;margin:6px 0 14px}
+.overall .rag{font-size:16px;padding:4px 14px}
+.dims{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.dim{border:1px solid var(--line);border-radius:10px;padding:12px}
+.dim.flip{box-shadow:0 0 0 3px var(--yellow)}
+.dim p{margin:8px 0 0;font-size:13.5px;color:var(--soft)}
+.dim details{margin-top:8px;font-size:13.5px}.dim summary{font-size:13.5px}
+.fired{list-style:none;margin:10px 0 0;padding:0;font-size:14px}.fired li{display:flex;gap:8px;align-items:baseline;margin:0 0 4px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;transform:translateY(1px)}.dot.RED{background:var(--red)}.dot.AMBER{background:var(--amber)}.dot.GREEN{background:var(--green)}
+.note{font-size:14px;background:var(--plane2);border-radius:8px;padding:10px 14px;margin:14px 0}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:700}
+iframe{width:100%;height:900px;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#fff}
+textarea{width:100%;min-height:300px;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.pick button{padding:6px 12px;font-size:14px}
+.pick button[aria-pressed=true]{background:var(--yellow);color:#111}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--plane)}
+th{background:var(--plane2);font-weight:700}
+td.fig{font-weight:700;white-space:nowrap}
+.v{font-weight:800;font-size:12px;white-space:nowrap}
+.v.SUPPORTED{color:var(--green)} .v.MISMATCH,.v.UNSUPPORTED,.v.UNKNOWN_ID{color:var(--red)}
+.hidden,#loader.hidden{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+footer a{color:#111;font-weight:700}
+@media (max-width:560px){.field{grid-template-columns:1fr 80px}.field input[type=number]{width:80px}iframe{height:640px}}
+</style>
+</head>
+<body>
+<div class="bar" role="note"><a href="../../index.html#proj-copilot">&larr; Back to Abhijeet Deshpande's portfolio</a></div>
+<main>
+  <p class="kicker"><span class="dark">Try it live</span><span>Personal project</span><span>Python in your browser</span></p>
+  <h1>Run my AI status-report copilot in your browser</h1>
+  <p class="lead">This page runs the copilot's own Python code in your browser, on a fictional insurer's claims-intake program for the week ending 26 Jun 2026. Change a status rule and rerun the report, or fact-check an AI-drafted narrative yourself.</p>
+  <p class="fine">Nothing you type leaves your browser. The page calls no AI model, because a public website cannot hold an API key; the AI-drafted narrative below was saved from an earlier run. Halcyra Mutual Insurance is a fictional company, and all of the data is simulated.</p>
+  <div id="loader" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="loadtext">Loading Python into your browser (about a 6 MB download the first time)&hellip;</span></div>
+
+  <section class="step" aria-labelledby="s1">
+    <h2 id="s1">1. Change a rule and rerun the copilot</h2>
+    <p style="max-width:90ch;margin:0">Written rules set red, amber or green for five dimensions, and every threshold lives in the copilot's config file. Change a threshold here, rerun, and the copilot recomputes every status and rebuilds the full report.</p>
+    <p class="try"><b>Try this:</b> under Scope and change control, raise "Change request waiting for a decision: amber after" from 10 to 15 days, then rerun. Change request CR-004 has waited 14 days, so Scope and change control turns green. The overall status stays red, because four other dimensions are still red.</p>
+    <form id="rules" class="grid" aria-describedby="s1"></form>
+    <div class="btns">
+      <button type="button" id="rerun" disabled>Rerun the copilot</button>
+      <button type="button" id="reset" class="ghost" disabled>Reset to the project's thresholds</button>
+    </div>
+    <div id="ruleout" aria-live="polite"></div>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <h2 id="s2">2. Fact-check an AI-drafted narrative</h2>
+    <p style="max-width:90ch;margin:0">An AI model writes only the words of the report. The fact-check matches every figure, date and ID in the draft to the copilot's computed data, and a single mismatch holds the report back. Load a draft, or change any number in it yourself, then run the check.</p>
+    <div class="pick" role="group" aria-label="Load a saved draft">
+      <button type="button" class="ghost" data-draft="ai" aria-pressed="false" disabled>The AI draft</button>
+      <button type="button" class="ghost" data-draft="one_wrong" aria-pressed="false" disabled>A copy with one wrong figure</button>
+      <button type="button" class="ghost" data-draft="six_planted" aria-pressed="false" disabled>A copy with six planted errors</button>
+    </div>
+    <p id="draftnote" class="fine" style="margin:0 0 8px"></p>
+    <label for="draft" class="sr">Narrative to fact-check</label>
+    <textarea id="draft" spellcheck="false" placeholder="Loading the AI draft&hellip;"></textarea>
+    <div class="btns"><button type="button" id="check" disabled>Run the fact-check</button></div>
+    <div id="checkout" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    <h3>How this page works</h3>
+    <p class="fine">The page downloads Pyodide, a version of Python that runs in the browser, from the jsDelivr network. It then loads the copilot's 10 Python files, its config file, its prompt, the program's 12 data files and the saved drafts, and calls the same functions as the copilot's command line: load the data, compute the metrics, apply the rules, fact-check the narrative and build the report. Claude, Anthropic's AI model, wrote the copilot and this page at my direction in December 2026.</p>
+    <p><a href="../status-report.html">See the weekly status report</a> &nbsp;&middot;&nbsp; <a href="../../index.html#proj-copilot">Back to the portfolio</a></p>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = (s, el = document) => el.querySelector(s);
+  const LABELS = {
+    schedule: ["Schedule", {
+      spi_amber_below: "Schedule performance index (SPI): amber below",
+      spi_red_below: "SPI: red below",
+      go_live_slip_amber_over_wd: "Go-live slip: amber over (working days)",
+      go_live_slip_red_over_wd: "Go-live slip: red over (working days)",
+      float_amber_at_or_below_wd: "Float left on a late task: amber at or below (working days)"}],
+    cost: ["Cost", {
+      cpi_amber_below: "Cost performance index (CPI): amber below",
+      cpi_red_below: "CPI: red below",
+      tcpi_amber_above: "To-complete performance index (TCPI): amber above",
+      tcpi_red_above: "TCPI: red above",
+      vac_amber_below_pct: "Variance at completion: amber below (% of budget)",
+      vac_red_below_pct: "Variance at completion: red below (% of budget)"}],
+    agile: ["Agile delivery", {
+      velocity_drop_amber_over_pct: "Velocity drop against the 3 sprints before: amber over (%)",
+      velocity_drop_red_over_pct: "Velocity drop: red over (%)",
+      say_do_window_sprints: "Say/do ratio measured over (sprints)",
+      say_do_amber_below_pct: "Say/do ratio (points accepted / committed): amber below (%)",
+      say_do_red_below_pct: "Say/do ratio: red below (%)",
+      backlog_extra_wd_amber_over: "Extra working days the backlog needs after the planned sprints: amber over",
+      backlog_extra_wd_red_over: "Extra working days the backlog needs: red over"}],
+    raid: ["RAID", {
+      risk_score_amber_at_or_above: "Risk score (probability x impact, 1 to 25): amber at or above",
+      risk_score_red_at_or_above: "Risk score: red at or above",
+      escalated_issue_is_red: "An escalated issue makes RAID red",
+      dependency_due_soon_wd: "Unconfirmed dependency needed within (working days)",
+      invalid_assumption_is_amber: "An assumption found invalid makes RAID amber"}],
+    scope: ["Scope and change control", {
+      decision_wait_amber_over_days: "Change request waiting for a decision: amber after (days)",
+      decision_wait_red_over_days: "Change request waiting for a decision: red after (days)"}],
+  };
+  const DRAFT_NOTES = {
+    ai: "The narrative an AI model drafted from the copilot's prompt. Every figure in it should match the data.",
+    one_wrong: "The same draft with one figure changed: the estimate at completion reads $1,117,777 instead of $1,147,777.",
+    six_planted: "Another AI draft of the same report, with six errors planted by hand: a wrong date, three wrong figures, a change request that does not exist, and \"$58,602 under budget\" where the program is $58,602 over. The fact-check catches the first five; the sixth has every number right but the direction wrong, so the Project Manager's sign-off has to catch it.",
+  };
+  let py, api, base = {}, lastStatus = null;
+
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const rag = (s) => `<span class="rag ${esc(s)}">${esc(s)}</span>`;
+  const call = (name, ...args) => JSON.parse(api[name](...args));
+
+  async function boot() {
+    const say = (t) => { $("#loadtext").textContent = t; };
+    try {
+      py = await loadPyodide();
+      say("Loading the copilot's code and the program's data\u2026");
+      const bundle = await (await fetch("bundle.json", {cache: "no-cache"})).json();
+      for (const [path, text] of Object.entries(bundle)) {
+        const full = "/app/" + path;
+        py.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
+        py.FS.writeFile(full, text, {encoding: "utf8"});
+      }
+      say("Starting the copilot\u2026");
+      py.runPython("import sys; sys.path.insert(0, '/app/copilot')");
+      api = py.pyimport("demo_app");
+      buildForm(call("thresholds"));
+      document.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+      $("#loader").classList.add("hidden");
+      runRules();
+      loadDraft("ai");
+    } catch (err) {
+      $("#loader").classList.add("err");
+      $(".spin").remove();
+      say("The copilot could not start in this browser. " + (err && err.message ? err.message.split("\n")[0] : err) +
+          ". Try a current version of Chrome, Edge, Firefox or Safari, or see the static status report linked at the bottom.");
+      console.error(err);
+    }
+  }
+
+  function buildForm(rag) {
+    const form = $("#rules");
+    for (const [section, [title, labels]] of Object.entries(LABELS)) {
+      const fs = document.createElement("fieldset");
+      fs.innerHTML = `<legend>${esc(title)}</legend>`;
+      for (const [key, value] of Object.entries(rag[section] || {})) {
+        const id = `t-${section}-${key}`, label = labels[key] || key;
+        base[`${section}.${key}`] = value;
+        const row = document.createElement("div");
+        if (typeof value === "boolean") {
+          row.className = "field check";
+          row.innerHTML = `<label for="${id}">${esc(label)}</label><input type="checkbox" id="${id}" data-key="${section}.${key}" ${value ? "checked" : ""}>`;
+        } else {
+          const step = Number.isInteger(value) && !String(value).includes(".") && !/_below$|_above$/.test(key) ? 1 : 0.01;
+          row.className = "field";
+          row.innerHTML = `<label for="${id}">${esc(label)}</label><input type="number" id="${id}" data-key="${section}.${key}" value="${esc(value)}" step="${step}">`;
+        }
+        fs.appendChild(row);
+      }
+      form.appendChild(fs);
+    }
+    form.addEventListener("input", markChanged);
+    form.addEventListener("submit", (e) => { e.preventDefault(); runRules(); });
+  }
+
+  function readForm() {
+    const out = {};
+    document.querySelectorAll("#rules input").forEach((el) => {
+      const key = el.dataset.key;
+      if (el.type === "checkbox") out[key] = el.checked;
+      else if (el.value.trim() !== "" && Number.isFinite(Number(el.value))) out[key] = Number(el.value);
+    });
+    return out;
+  }
+
+  function markChanged() {
+    document.querySelectorAll("#rules input").forEach((el) => {
+      const v = el.type === "checkbox" ? el.checked : Number(el.value);
+      el.classList.toggle("changed", v !== base[el.dataset.key]);
+    });
+  }
+
+  function runRules() {
+    const box = $("#ruleout");
+    let r;
+    try { r = call("run_rules", JSON.stringify(readForm())); }
+    catch (err) { box.innerHTML = `<p class="note">That run failed: ${esc(String(err.message || err).split("\n").slice(-2).join(" "))}</p>`; return; }
+    const before = lastStatus;
+    lastStatus = Object.fromEntries(r.dimensions.map((d) => [d.dimension, d.status]));
+    const fired = r.rules.filter((x) => x.fired).length;
+    const nRules = new Set(r.rules.map((x) => x.id.split(" ")[0])).size;
+    box.innerHTML = `
+      <div class="overall">Overall status ${rag(r.overall)}<span class="fine" style="font-weight:500">${fired} of ${r.rules.length} checks fired, from ${nRules} rules (some rules run once for each late task or open dependency)</span></div>
+      <div class="dims">${r.dimensions.map((d) => `
+        <div class="dim${before && before[d.dimension] !== d.status ? " flip" : ""}">
+          <h3>${esc(d.dimension)}</h3>${rag(d.status)}${before && before[d.dimension] !== d.status ? ` <span class="fine">was ${esc(before[d.dimension])}</span>` : ""}
+          ${ruleList(r.rules.filter((x) => x.dimension === d.dimension))}
+          <details><summary>Why</summary><p>${esc(d.reasons.join(" "))}</p></details></div>`).join("")}</div>
+      ${r.changed ? `<p class="note">You changed a threshold, so the saved AI draft no longer matches the statuses. This run's report uses the copilot's template narrative, which code writes from the computed figures; the copilot does the same when no AI model is connected. Its fact-check: ${rag(r.summary.result)} ${r.summary.counts.SUPPORTED} of ${r.summary.total} figures supported.</p>`
+                  : `<p class="note">With the project's own thresholds, the report uses the saved AI draft. Its fact-check: ${rag(r.summary.result)} ${r.summary.counts.SUPPORTED} of ${r.summary.total} figures supported.</p>`}
+      <details><summary>See every check this run applied (${r.rules.length})</summary><div class="tablewrap"><table>
+        <thead><tr><th>Rule</th><th>Dimension</th><th>Check</th><th>Value</th><th>Threshold</th><th>Status</th></tr></thead>
+        <tbody>${r.rules.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(x.dimension)}</td><td>${esc(x.title)}</td><td>${esc(x.value)}</td><td>${esc(x.threshold)}</td><td>${rag(x.status)}</td></tr>`).join("")}</tbody>
+      </table></div></details>
+      <details open><summary>The full status report this run produced</summary>
+        <iframe title="Weekly status report produced by this run" sandbox="" srcdoc="${esc(r.page)}"></iframe></details>`;
+  }
+
+  function ruleList(mine) {
+    const fired = mine.filter((x) => x.fired);
+    if (!fired.length) return `<p>No rule fired.</p>`;
+    return `<ul class="fired">${fired.map((x) => `<li><span class="dot ${esc(x.status)}" aria-hidden="true"></span>${esc(x.title)} <span class="sr">(${esc(x.status)})</span></li>`).join("")}</ul>`;
+  }
+
+  function loadDraft(name) {
+    const d = call("draft", name);
+    $("#draft").value = d.text;
+    $("#draftnote").textContent = DRAFT_NOTES[name];
+    document.querySelectorAll(".pick button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.draft === name)));
+    runCheck();
+  }
+
+  function runCheck() {
+    const r = call("run_factcheck", $("#draft").value);
+    if (!r.summary.total) { $("#checkout").innerHTML = `<p class="note">This draft has no figures, dates or IDs to check.</p>`; return; }
+    const s = r.summary, order = {MISMATCH: 0, UNSUPPORTED: 1, UNKNOWN_ID: 2, SUPPORTED: 3};
+    const rows = r.findings.slice().sort((a, b) => order[a.verdict] - order[b.verdict]);
+    const row = (f) => `<tr><td class="fig">${esc(f.figure)}</td><td><span class="v ${esc(f.verdict)}">${esc(f.verdict.replace("_", " "))}</span></td>
+      <td>${esc(f.note || (f.where ? "Matches " + f.where : ""))}</td><td>${esc(f.sentence.replace(/\*\*/g, ""))}</td></tr>`;
+    const flagged = rows.filter((f) => f.verdict !== "SUPPORTED"), ok = rows.filter((f) => f.verdict === "SUPPORTED");
+    const head = `<thead><tr><th>Figure</th><th>Verdict</th><th>Why</th><th>Sentence</th></tr></thead>`;
+    $("#checkout").innerHTML = `
+      <div class="overall">Fact-check ${rag(s.result)}<span class="fine" style="font-weight:500">${s.counts.SUPPORTED} of ${s.total} figures supported, ${s.flagged} flagged${s.result === "HOLD" ? ": the report is held back until the draft is corrected" : ""}</span></div>
+      ${flagged.length ? `<div class="tablewrap"><table>${head}<tbody>${flagged.map(row).join("")}</tbody></table></div>` : ""}
+      <details${flagged.length ? "" : " open"}><summary>See the ${ok.length} supported figures and where each one comes from</summary>
+        <div class="tablewrap"><table>${head}<tbody>${ok.map(row).join("")}</tbody></table></div></details>`;
+  }
+
+  $("#rerun").addEventListener("click", runRules);
+  $("#reset").addEventListener("click", () => {
+    document.querySelectorAll("#rules input").forEach((el) => {
+      const v = base[el.dataset.key];
+      if (el.type === "checkbox") el.checked = v; else el.value = v;
+    });
+    markChanged(); runRules();
+  });
+  document.querySelectorAll(".pick button").forEach((b) => b.addEventListener("click", () => loadDraft(b.dataset.draft)));
+  $("#check").addEventListener("click", () => {
+    document.querySelectorAll(".pick button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    $("#draftnote").textContent = "Your edited draft.";
+    runCheck();
+  });
+  boot();
+})();
+</script>
+</body>
+</html>
